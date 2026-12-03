@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrimeFit Dark Theme Comparison</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f5eee1;
+      color: #29251f;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 24px; }
+    .dimensions { margin: 3px 0 12px; }
+    label { cursor: pointer; }
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      min-width: 600px;
+      margin-top: 12px;
+    }
+    #actual-size:checked ~ .comparison {
+      grid-template-columns: repeat(2, 1280px);
+      width: max-content;
+    }
+    h2 {
+      position: sticky;
+      top: 0;
+      padding: 8px 12px;
+      background: #f5eee1;
+      font-size: 16px;
+    }
+    h2 a { color: inherit; }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>PrimeFit dark theme</h1>
+  <p class="dimensions">Two full-page screenshots at 1280 × 4888 px</p>
+  <input type="checkbox" id="actual-size">
+  <label for="actual-size">Show at 100%</label>
+
+  <main class="comparison" aria-label="Side-by-side screenshot comparison">
+    <section>
+      <h2><a href="figma-dark.png">Figma design</a></h2>
+      <img src="figma-dark.png" width="1280" height="4888" alt="Full-page export of the dark PrimeFit design from Figma">
+    </section>
+    <section>
+      <h2><a href="website-dark.png">Website</a></h2>
+      <img src="website-dark.png" width="1280" height="4888" alt="Full-page Chrome screenshot of the implemented dark PrimeFit landing page">
+    </section>
+  </main>
+</body>
+</html>
