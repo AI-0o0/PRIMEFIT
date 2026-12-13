@@ -7,7 +7,7 @@
   <title>Products | PrimeFit</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="store.css">
-  <script src="products-data.js" defer></script>
+  <script src="api.js" defer></script>
   <script src="store.js" defer></script>
   <script src="products.js" defer></script>
 </head>
@@ -18,6 +18,7 @@
       <nav class="store-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="products.html" aria-current="page">Products</a>
+        <a href="manage.html">Manage</a>
         <a href="cart.html" class="store-cart-link">Cart <span class="cart-count" data-cart-count>0</span></a>
       </nav>
     </div>
@@ -59,10 +60,10 @@
 
     <template id="product-card">
       <article class="product-card">
-        <img class="product-image" src="" alt="" width="254" height="373">
+        <a class="photo-link"><img class="product-image" alt="" width="254" height="373"></a>
         <div class="product-card-copy">
           <p class="product-category"></p>
-          <h3 class="product-name"></h3>
+          <h3 class="product-name"><a></a></h3>
           <p class="product-description"></p>
           <div class="product-card-actions">
             <p class="product-price"></p>

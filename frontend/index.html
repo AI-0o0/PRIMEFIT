@@ -46,22 +46,6 @@
       </section>
 
       <section class="categories" id="shop" aria-label="Shop by category">
-        <a class="category supplements" href="products.html?category=supplements">
-          <img src="assets/supplements.png" alt="PrimeFit supplement tubs" width="254" height="373">
-          <h2>supplements</h2>
-        </a>
-        <a class="category equipment" href="products.html?category=equipment">
-          <img src="assets/equipment.png" alt="PrimeFit weights and training equipment" width="254" height="373">
-          <h2>Equipments</h2>
-        </a>
-        <a class="category apparel" href="products.html?category=apparel">
-          <img src="assets/apparel.png" alt="Folded PrimeFit training apparel" width="254" height="373">
-          <h2>Apparel</h2>
-        </a>
-        <a class="category accessories" href="products.html?category=accessories">
-          <img src="assets/accessories.png" alt="PrimeFit workout accessories" width="254" height="373">
-          <h2>Accessories</h2>
-        </a>
       </section>
 
       <section class="services" id="services" aria-labelledby="services-heading">
@@ -241,23 +225,25 @@
   <script src="assets/heading-art.js"></script>
   <script>
     // Use the Figma lettering only when the words still match the design.
-    const headings = document.querySelectorAll('h1, h2, h3, .find-location');
+    function showHeadings() {
+      const headings = document.querySelectorAll('h1, h2, h3, .find-location');
 
-    for (const heading of headings) {
-      if (typeof headingArt === 'undefined') break;
-      const text = heading.textContent.trim();
-      const artwork = headingArt[text];
-      if (typeof artwork !== 'string') continue;
+      for (const heading of headings) {
+        if (typeof headingArt === 'undefined') break;
+        const text = heading.textContent.trim();
+        const artwork = headingArt[text];
+        if (typeof artwork !== 'string') continue;
 
-      const label = document.createElement('span');
-      label.className = 'heading-label';
-      label.append(...heading.childNodes);
+        const label = document.createElement('span');
+        label.className = 'heading-label';
+        label.append(...heading.childNodes);
 
-      const art = document.createElement('span');
-      art.className = 'heading-art';
-      art.setAttribute('aria-hidden', 'true');
-      art.innerHTML = artwork;
-      heading.append(label, art);
+        const art = document.createElement('span');
+        art.className = 'heading-art';
+        art.setAttribute('aria-hidden', 'true');
+        art.innerHTML = artwork;
+        heading.append(label, art);
+      }
     }
 
     // Rotate the two reviews using the arrows above them.
@@ -281,5 +267,7 @@
       updateReviewDots();
     });
   </script>
+  <script src="api.js"></script>
+  <script src="categories.js"></script>
 </body>
 </html>

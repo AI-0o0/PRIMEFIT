@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shop PrimeFit supplements, training equipment, apparel, and accessories.">
+  <title>Product details | PrimeFit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <script src="api.js" defer></script>
+  <script src="store.js" defer></script>
+  <script src="product-details.js" defer></script>
+</head>
+<body class="store-page">
+  <header class="store-header">
+    <div class="store-wrap store-header-inner">
+      <a class="wordmark store-wordmark" href="index.html">PRIMEFIT</a>
+      <nav class="store-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="manage.html">Manage</a>
+        <a href="cart.html" class="store-cart-link">Cart <span class="cart-count" data-cart-count>0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="store-wrap store-main">
+    <a class="store-back" href="products.html">← All products</a>
+    <p class="store-status" role="status"></p>
+    <article class="store-panel details" hidden>
+      <img class="product-image" alt="">
+      <div>
+        <p class="product-category"></p>
+        <h1 class="product-name"></h1>
+        <p class="product-description"></p>
+        <p class="product-price"></p>
+        <p class="availability"></p>
+        <form class="purchase">
+          <label class="store-field">Quantity<input type="number" value="1" min="1" required></label>
+          <button class="store-button store-primary">Add to cart</button>
+        </form>
+      </div>
+    </article>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-wrap store-footer-inner">
+      <p>© 2026 PrimeFit</p>
+      <a href="index.html#contact">Contact us</a>
+    </div>
+  </footer>
+</body>
+</html>

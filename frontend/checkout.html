@@ -6,7 +6,7 @@
   <title>Checkout | PrimeFit</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="store.css">
-  <script src="products-data.js" defer></script>
+  <script src="api.js" defer></script>
   <script src="store.js" defer></script>
   <script src="checkout.js" defer></script>
 </head>
@@ -17,6 +17,7 @@
       <nav class="store-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="products.html">Products</a>
+        <a href="manage.html">Manage</a>
         <a href="cart.html" class="store-cart-link">Cart <span class="cart-count" data-cart-count>0</span></a>
       </nav>
     </div>
@@ -26,8 +27,9 @@
     <div class="store-heading">
       <a class="store-back" href="cart.html">← Cart</a>
       <h1>Checkout</h1>
-      <p class="store-muted">Complete a demo order. No payment will be collected.</p>
+      <p class="store-muted">Use sample contact details. Orders are saved locally. No payment will be collected.</p>
     </div>
+    <p class="store-status" id="checkout-status" role="status"></p>
     <section class="store-empty" id="checkout-empty" hidden aria-labelledby="checkout-empty-title">
       <h2 id="checkout-empty-title">Your cart is empty</h2>
       <p>Add a product before checking out.</p>
@@ -66,7 +68,6 @@
           <label><input type="radio" name="payment" value="Demo card payment"> Demo card payment</label>
         </fieldset>
 
-        <p class="store-status" id="checkout-status" role="status"></p>
         <button class="store-button store-primary store-wide" type="submit">Place demo order</button>
       </form>
 

@@ -1,3 +1,4 @@
+let products = [];
 const cartStorageKey = "primefit-cart";
 const maxQuantity = 99;
 const priceFormat = new Intl.NumberFormat("en-EG", {
@@ -18,9 +19,9 @@ function readCart() {
   try {
     const savedCart = JSON.parse(localStorage.getItem(cartStorageKey)) || {};
     for (const product of products) {
-      const quantity = savedCart[product.id];
+      const quantity = savedCart[product._id];
       if (Number.isSafeInteger(quantity) && quantity > 0) {
-        cart[product.id] = Math.min(quantity, maxQuantity);
+        cart[product._id] = Math.min(quantity, maxQuantity);
       }
     }
   } catch {
@@ -44,8 +45,8 @@ function saveCart(cart) {
 function getCartItems() {
   const cart = readCart();
   return products
-    .filter(product => cart[product.id])
-    .map(product => ({ ...product, quantity: cart[product.id] }));
+    .filter(product => cart[product._id])
+    .map(product => ({ ...product, quantity: cart[product._id] }));
 }
 
 function getItemCount(items) {
@@ -63,19 +64,31 @@ function updateCartCount() {
   }
 }
 
-function watchCart(refresh) {
-  window.addEventListener("storage", event => {
-    if (event.key === cartStorageKey || event.key === null) {
-      refresh();
-    }
-  });
+function addToCart(product, catalogStatus, amount = 1) {
+  const cart = readCart();
+  const quantity = cart[product._id] || 0;
 
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) {
-      refresh();
-    }
-  });
+  if (quantity + amount > Math.min(maxQuantity, product.stock)) {
+    catalogStatus.textContent = `You can add up to ${Math.min(maxQuantity, product.stock)} in total.`;
+    return;
+  }
+
+  cart[product._id] = quantity + amount;
+  catalogStatus.textContent = saveCart(cart)
+    ? `Added ${product.name} to your cart.`
+    : "Your browser couldn’t save the cart. Please enable site storage and try again.";
 }
 
-updateCartCount();
-watchCart(updateCartCount);
+async function startStore(render) {
+  try {
+    products = await request("/api/products");
+    updateCartCount();
+    await render();
+    window.addEventListener("storage", updateCartCount);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) location.reload();
+    });
+  } catch (error) {
+    document.querySelector(".store-status").textContent = "Unable to load the store. " + error.message;
+  }
+}

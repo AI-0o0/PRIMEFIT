@@ -5,37 +5,36 @@ const productCount = document.querySelector("#product-count");
 const catalogStatus = document.querySelector("#catalog-status");
 const productCard = document.querySelector("#product-card");
 
-for (const category of new Set(products.map(product => product.category))) {
-  categorySelect.add(new Option(category, category.toLowerCase()));
-}
+let listing = [];
 
-const categoryFromLink = new URLSearchParams(location.search).get("category");
-if (Array.from(categorySelect.options).some(option => option.value === categoryFromLink)) {
-  categorySelect.value = categoryFromLink;
-}
-
-function addToCart(product) {
-  const cart = readCart();
-  const quantity = cart[product.id] || 0;
-
-  if (quantity >= maxQuantity) {
-    catalogStatus.textContent = `Your cart already has ${maxQuantity} of this item.`;
-    return;
+async function startCatalog() {
+  const categories = await request("/api/categories");
+  for (const category of categories) {
+    categorySelect.add(new Option(category.name, category.name.toLowerCase()));
   }
+  categorySelect.value = new URLSearchParams(location.search).get("category") || "";
+  if (!categorySelect.value) categorySelect.value = "";
+  await loadListing();
+}
 
-  cart[product.id] = quantity + 1;
-  catalogStatus.textContent = saveCart(cart)
-    ? `Added ${product.name} to your cart.`
-    : "Your browser couldn’t save the cart. Please enable site storage and try again.";
+async function loadListing() {
+  const category = categorySelect.value;
+  try {
+    const result = category ? await request("/api/products?category=" + encodeURIComponent(category)) : products;
+    if (category !== categorySelect.value) return;
+    listing = result;
+    catalogStatus.textContent = "";
+    renderProducts();
+  } catch (error) {
+    catalogStatus.textContent = error.message;
+  }
 }
 
 function renderProducts() {
   const search = searchInput.value.trim().toLowerCase();
-  const category = categorySelect.value;
-  const matches = products.filter(product => {
+  const matches = listing.filter(product => {
     const searchableText = `${product.name} ${product.description} ${product.category}`.toLowerCase();
-    const matchesCategory = !category || product.category.toLowerCase() === category;
-    return matchesCategory && searchableText.includes(search);
+    return searchableText.includes(search);
   });
 
   productGrid.replaceChildren();
@@ -46,19 +45,26 @@ function renderProducts() {
     const card = productCard.content.cloneNode(true);
     const photo = card.querySelector(".product-image");
     photo.src = product.image;
-    photo.alt = product.imageAlt;
+    photo.alt = product.name;
+    const url = "product-details.html?id=" + product._id;
+    card.querySelector(".photo-link").href = url;
+    card.querySelector(".product-name a").href = url;
     card.querySelector(".product-category").textContent = product.category;
-    card.querySelector(".product-name").textContent = product.name;
+    card.querySelector(".product-name a").textContent = product.name;
     card.querySelector(".product-description").textContent = product.description;
     card.querySelector(".product-price").textContent = formatPrice(product.price);
 
     const addButton = card.querySelector(".add-to-cart");
     addButton.setAttribute("aria-label", `Add ${product.name} to cart`);
-    addButton.addEventListener("click", () => addToCart(product));
+    if (!product.stock) {
+      addButton.disabled = true;
+      addButton.textContent = "Sold out";
+    }
+    addButton.addEventListener("click", () => addToCart(product, catalogStatus));
     productGrid.append(card);
   }
 }
 
 searchInput.addEventListener("input", renderProducts);
-categorySelect.addEventListener("change", renderProducts);
-renderProducts();
+categorySelect.addEventListener("change", loadListing);
+startStore(startCatalog);

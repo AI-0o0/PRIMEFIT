@@ -6,18 +6,18 @@ const cartStatus = document.querySelector("#cart-status");
 
 function updateQuantity(item, change) {
   const cart = readCart();
-  const current = cart[item.id] || 0;
+  const current = cart[item._id] || 0;
   const quantity = change === "remove" ? 0 : current + change;
 
-  if (!current || quantity > maxQuantity) {
+  if (!current || change > 0 && quantity > Math.min(maxQuantity, item.stock)) {
     renderCart();
     return;
   }
 
   if (quantity > 0) {
-    cart[item.id] = quantity;
+    cart[item._id] = quantity;
   } else {
-    delete cart[item.id];
+    delete cart[item._id];
   }
 
   if (!saveCart(cart)) {
@@ -28,7 +28,7 @@ function updateQuantity(item, change) {
   renderCart();
   cartStatus.textContent = quantity ? `Quantity updated to ${quantity}.` : `${item.name} removed.`;
 
-  const updatedRow = document.getElementById(item.id);
+  const updatedRow = document.getElementById(item._id);
   if (updatedRow) {
     const button = updatedRow.querySelector(change > 0 ? ".quantity-increase" : ".quantity-decrease");
     (button.disabled ? updatedRow.querySelector(".cart-remove") : button).focus();
@@ -49,10 +49,14 @@ function renderCart() {
 
   for (const item of items) {
     const row = cartTemplate.content.cloneNode(true);
-    row.querySelector(".cart-item").id = item.id;
+    row.querySelector(".cart-item").id = item._id;
     row.querySelector(".cart-image").src = item.image;
     row.querySelector(".cart-item-name").textContent = item.name;
-    row.querySelector(".cart-unit-price").textContent = `${formatPrice(item.price)} each`;
+    const price = row.querySelector(".cart-unit-price");
+    price.textContent = formatPrice(item.price) + " each";
+    if (item.quantity > item.stock) {
+      price.textContent += " · Only " + item.stock + " available. Reduce or remove this item.";
+    }
     row.querySelector(".cart-line-total").textContent = formatPrice(item.price * item.quantity);
     row.querySelector(".quantity-value").textContent = item.quantity;
 
@@ -60,7 +64,7 @@ function renderCart() {
     const increase = row.querySelector(".quantity-increase");
     const remove = row.querySelector(".cart-remove");
     decrease.disabled = item.quantity === 1;
-    increase.disabled = item.quantity === maxQuantity;
+    increase.disabled = item.quantity >= Math.min(maxQuantity, item.stock);
     decrease.setAttribute("aria-label", `Decrease quantity of ${item.name}`);
     increase.setAttribute("aria-label", `Increase quantity of ${item.name}`);
     remove.setAttribute("aria-label", `Remove ${item.name}`);
@@ -71,5 +75,5 @@ function renderCart() {
   }
 }
 
-watchCart(renderCart);
-renderCart();
+startStore(renderCart);
+window.addEventListener("storage", renderCart);

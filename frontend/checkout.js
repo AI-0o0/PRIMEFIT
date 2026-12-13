@@ -27,7 +27,7 @@ function renderCheckout() {
   }
 }
 
-checkoutForm.addEventListener("submit", event => {
+checkoutForm.addEventListener("submit", async event => {
   event.preventDefault();
   const items = getCartItems();
   if (!items.length) {
@@ -35,19 +35,26 @@ checkoutForm.addEventListener("submit", event => {
     return;
   }
 
-  const payment = new FormData(checkoutForm).get("payment");
-  const total = formatPrice(getCartTotal(items));
-  if (!saveCart({})) {
-    document.querySelector("#checkout-status").textContent = "Your browser couldn’t update the cart. Please try again.";
-    return;
+  const data = Object.fromEntries(new FormData(checkoutForm));
+  data.paymentMethod = data.payment;
+  data.items = items.map(item => ({ product: item._id, quantity: item.quantity }));
+  const submit = checkoutForm.querySelector("button");
+  submit.disabled = true;
+  try {
+    const order = await request("/api/orders", "POST", data);
+    const cleared = saveCart({});
+    checkoutForm.reset();
+    checkoutLayout.hidden = true;
+    confirmation.hidden = false;
+    document.querySelector("#confirmation-details").textContent =
+      "Order " + order._id + " · " + formatPrice(order.totalPrice) + " · " + order.paymentMethod +
+      ". No payment was collected." + (cleared ? "" : " Please clear your cart manually.");
+    document.querySelector("#confirmation-title").focus();
+  } catch (error) {
+    document.querySelector("#checkout-status").textContent = error.message;
+    submit.disabled = false;
   }
-
-  checkoutForm.reset();
-  checkoutLayout.hidden = true;
-  confirmation.hidden = false;
-  document.querySelector("#confirmation-details").textContent = `${total} · ${payment}. No payment was collected.`;
-  document.querySelector("#confirmation-title").focus();
 });
 
-watchCart(renderCheckout);
-renderCheckout();
+startStore(renderCheckout);
+window.addEventListener("storage", renderCheckout);
