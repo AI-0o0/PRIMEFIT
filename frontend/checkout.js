@@ -51,7 +51,7 @@ checkoutForm.addEventListener("submit", async event => {
       ". No payment was collected." + (cleared ? "" : " Please clear your cart manually.");
     document.querySelector("#confirmation-title").focus();
   } catch (error) {
-    document.querySelector("#checkout-status").textContent = error.message;
+    alert(error.message);
     submit.disabled = false;
   }
 });

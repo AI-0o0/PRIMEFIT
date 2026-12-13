@@ -60,7 +60,7 @@ function renderProducts() {
       addButton.disabled = true;
       addButton.textContent = "Sold out";
     }
-    addButton.addEventListener("click", () => addToCart(product, catalogStatus));
+    addButton.addEventListener("click", () => addToCart(product));
     productGrid.append(card);
   }
 }

@@ -2,7 +2,6 @@ const cartLayout = document.querySelector("#cart-layout");
 const cartEmpty = document.querySelector("#cart-empty");
 const cartItems = document.querySelector("#cart-items");
 const cartTemplate = document.querySelector("#cart-item");
-const cartStatus = document.querySelector("#cart-status");
 
 function updateQuantity(item, change) {
   const cart = readCart();
@@ -21,12 +20,12 @@ function updateQuantity(item, change) {
   }
 
   if (!saveCart(cart)) {
-    cartStatus.textContent = "Your browser couldn’t update the cart. Please try again.";
+    alert("Your browser couldn’t update the cart. Please try again.");
     return;
   }
 
   renderCart();
-  cartStatus.textContent = quantity ? `Quantity updated to ${quantity}.` : `${item.name} removed.`;
+  alert(quantity ? `Quantity updated to ${quantity}.` : `${item.name} removed.`);
 
   const updatedRow = document.getElementById(item._id);
   if (updatedRow) {

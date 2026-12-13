@@ -64,19 +64,21 @@ function updateCartCount() {
   }
 }
 
-function addToCart(product, catalogStatus, amount = 1) {
+function addToCart(product, amount = 1) {
   const cart = readCart();
   const quantity = cart[product._id] || 0;
 
   if (quantity + amount > Math.min(maxQuantity, product.stock)) {
-    catalogStatus.textContent = `You can add up to ${Math.min(maxQuantity, product.stock)} in total.`;
+    alert(`You can add up to ${Math.min(maxQuantity, product.stock)} in total.`);
     return;
   }
 
   cart[product._id] = quantity + amount;
-  catalogStatus.textContent = saveCart(cart)
-    ? `Added ${product.name} to your cart.`
-    : "Your browser couldn’t save the cart. Please enable site storage and try again.";
+  if (saveCart(cart)) {
+    alert(`Added ${product.name} to your cart.`);
+  } else {
+    alert("Your browser couldn’t save the cart. Please enable site storage and try again.");
+  }
 }
 
 async function startStore(render) {

@@ -2,7 +2,6 @@ const form = document.querySelector("#product-form");
 const fields = form.elements;
 const save = form.querySelector("button");
 const cancel = document.querySelector("#cancel");
-const message = document.querySelector(".store-status");
 const table = document.querySelector("tbody");
 let editingId = "";
 
@@ -13,7 +12,6 @@ function startEditing(product) {
   }
   save.textContent = "Save changes";
   cancel.hidden = false;
-  message.textContent = "";
   form.scrollIntoView();
   fields.name.focus();
 }
@@ -43,9 +41,9 @@ async function removeProduct(product) {
     await request("/api/products/" + product._id, "DELETE");
     if (editingId === product._id) resetForm();
     await reloadTable();
-    message.textContent = "Product deleted.";
+    alert("Product deleted.");
   } catch (error) {
-    message.textContent = error.message;
+    alert(error.message);
   }
 }
 
@@ -71,19 +69,19 @@ function showTable() {
 form.addEventListener("submit", async event => {
   event.preventDefault();
   save.disabled = true;
+  const editing = Boolean(editingId);
   const data = Object.fromEntries(new FormData(form));
   try {
     if (editingId) {
       await request("/api/products/" + editingId, "PUT", data);
-      message.textContent = "Changes saved.";
     } else {
       await request("/api/products", "POST", data);
-      message.textContent = "Product added.";
     }
     resetForm();
     await reloadTable();
+    alert(editing ? "Changes saved." : "Product added.");
   } catch (error) {
-    message.textContent = error.message;
+    alert(error.message);
   } finally {
     save.disabled = false;
   }
