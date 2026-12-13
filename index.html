@@ -20,7 +20,7 @@
           <a href="#contact">Contact us</a>
           <a href="#location">Location</a>
         </nav>
-        <a class="button shop-button" href="#shop">SHOP</a>
+        <a class="button shop-button" href="products.html">SHOP</a>
       </div>
 
       <div class="hero-copy">
@@ -46,22 +46,22 @@
       </section>
 
       <section class="categories" id="shop" aria-label="Shop by category">
-        <article class="category supplements">
+        <a class="category supplements" href="products.html?category=supplements">
           <img src="assets/supplements.png" alt="PrimeFit supplement tubs" width="254" height="373">
           <h2>supplements</h2>
-        </article>
-        <article class="category equipment">
+        </a>
+        <a class="category equipment" href="products.html?category=equipment">
           <img src="assets/equipment.png" alt="PrimeFit weights and training equipment" width="254" height="373">
           <h2>Equipments</h2>
-        </article>
-        <article class="category apparel">
+        </a>
+        <a class="category apparel" href="products.html?category=apparel">
           <img src="assets/apparel.png" alt="Folded PrimeFit training apparel" width="254" height="373">
           <h2>Apparel</h2>
-        </article>
-        <article class="category accessories">
+        </a>
+        <a class="category accessories" href="products.html?category=accessories">
           <img src="assets/accessories.png" alt="PrimeFit workout accessories" width="254" height="373">
           <h2>Accessories</h2>
-        </article>
+        </a>
       </section>
 
       <section class="services" id="services" aria-labelledby="services-heading">
@@ -163,7 +163,7 @@
               <h3>Stephen</h3>
               <p class="review-meta">Local Guide <strong>27 reviews</strong></p>
               <p class="rating"><span class="stars" aria-label="5 out of 5 stars"></span><span>6 months ago</span></p>
-              <blockquote>The service was impeccable, the amenities were top-notch, and the room was incredibly comfortable</blockquote>
+              <blockquote>The dumbbells fit under my desk, so I can squeeze in a quick workout between meetings.</blockquote>
             </div>
             <div class="review-source"><img src="assets/google-review.svg" alt="Google review"></div>
           </article>
@@ -173,7 +173,7 @@
               <h3>Robert</h3>
               <p class="review-meta">Local Guide <strong>27 reviews</strong></p>
               <p class="rating"><span class="stars" aria-label="5 out of 5 stars"></span><span>6 months ago</span></p>
-              <blockquote>The attention to detail in the rooms and the welcoming atmosphere made my stay memorable.</blockquote>
+              <blockquote>My gym bag fits my shoes, belt and gloves, and I still have space for a change of clothes.</blockquote>
             </div>
             <div class="review-source"><img src="assets/google-review.svg" alt="Google review"></div>
           </article>
@@ -208,7 +208,7 @@
         <a class="wordmark" href="#home">PrimeFit</a>
         <ul>
           <li><a href="#home">Home</a></li>
-          <li><a href="#shop">Shop</a></li>
+          <li><a href="products.html">Shop</a></li>
           <li><a href="#about">About Us</a></li>
         </ul>
         <ul>
@@ -238,7 +238,28 @@
     </footer>
   </div>
 
+  <script src="assets/heading-art.js"></script>
   <script>
+    // Use the Figma lettering only when the words still match the design.
+    const headings = document.querySelectorAll('h1, h2, h3, .find-location');
+
+    for (const heading of headings) {
+      if (typeof headingArt === 'undefined') break;
+      const text = heading.textContent.trim();
+      const artwork = headingArt[text];
+      if (typeof artwork !== 'string') continue;
+
+      const label = document.createElement('span');
+      label.className = 'heading-label';
+      label.append(...heading.childNodes);
+
+      const art = document.createElement('span');
+      art.className = 'heading-art';
+      art.setAttribute('aria-hidden', 'true');
+      art.innerHTML = artwork;
+      heading.append(label, art);
+    }
+
     // Rotate the two reviews using the arrows above them.
     const reviews = document.querySelector('#reviews');
     const dots = document.querySelectorAll('.review-dots span');

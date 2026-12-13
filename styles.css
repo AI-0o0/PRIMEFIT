@@ -54,20 +54,32 @@
 
 /* Light is the default. The dark class changes these values only. */
 :root {
-  --page: #f7f7f7;
-  --text: #1d1d1d;
-  --about-text: #1d1d1d;
-  --service-text: #1d1d1d;
-  --experience-text: #2c2c2c;
+  --brand-dark-channels: 35 38 45;
+  --brand-dark: rgb(var(--brand-dark-channels));
+  --brand-muted: #cfcfcf;
+  --ink: #1d1d1d;
   --gold: #ffa600;
   --outline-gold: #ffc964;
   --white: #fff;
+
+  --scheme: light;
+  --page: #f7f7f7;
+  --text: var(--ink);
+  --muted-text: var(--footer-text);
+  --surface: var(--white);
+  --border: var(--brand-muted);
+  --subtle-surface: rgb(120 120 120 / 9%);
+  --button-background: var(--ink);
+  --button-text: var(--white);
+
+  --about-text: var(--ink);
+  --service-text: var(--ink);
+  --experience-text: #2c2c2c;
   --hero-image: url("assets/hero.png");
   --hero-overlay: none;
   --hero-image-height: 790px;
   --hero-image-top: -29px;
-  --faq-background: rgb(120 120 120 / 9%);
-  --faq-answer: #1d1d1d;
+  --faq-answer: var(--ink);
   --arrow-filter: brightness(0.114);
   --review-background: rgb(29 29 29 / 3%);
   --review-icon-background: #1d1d1d;
@@ -77,17 +89,21 @@
   --city: #9e9d9d;
   --location-link: rgb(29 29 29 / 56%);
   --contact-background: rgb(29 29 29 / 10%);
-  --contact-button: #1d1d1d;
-  --contact-button-text: #fff;
   --footer-text: #393c42;
-  --footer-bar: #23262d;
-  --copyright: #cfcfcf;
   --heading-font: "Roslindale Deck Narrow", "EB Garamond", Georgia, serif;
 }
 
 html.dark {
-  --page: #23262d;
-  --text: #fff;
+  --scheme: dark;
+  --page: var(--brand-dark);
+  --text: var(--white);
+  --muted-text: var(--faq-answer);
+  --surface: var(--subtle-surface);
+  --border: var(--review-background);
+  --subtle-surface: rgb(255 255 255 / 9%);
+  --button-background: var(--white);
+  --button-text: #000;
+
   --about-text: #f5f5f5;
   --service-text: #ececec;
   --experience-text: #fff;
@@ -95,7 +111,6 @@ html.dark {
   --hero-overlay: url("assets/hero-dark-gradient.png");
   --hero-image-height: 785px;
   --hero-image-top: 0px;
-  --faq-background: rgb(255 255 255 / 9%);
   --faq-answer: #b6b6b6;
   --arrow-filter: none;
   --review-background: rgb(255 255 255 / 24%);
@@ -106,8 +121,6 @@ html.dark {
   --city: #fff;
   --location-link: rgb(255 255 255 / 56%);
   --contact-background: rgb(255 255 255 / 10%);
-  --contact-button: #fff;
-  --contact-button-text: #000;
 }
 
 * {
@@ -129,6 +142,37 @@ h1, h2, h3, p, ul, blockquote {
 h1, h2, h3 {
   font-family: var(--heading-font);
   font-weight: 700;
+}
+
+/* Keep the HTML text for screen readers, print and high-contrast mode. */
+.heading-art {
+  display: none;
+}
+
+@media screen and (forced-colors: none) {
+  .heading-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .heading-art {
+    display: flex;
+    flex-wrap: wrap;
+    fill: currentColor;
+  }
+
+  .heading-art svg {
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .hero .heading-art, .category .heading-art, .service .heading-art {
+    justify-content: center;
+  }
 }
 
 a {
@@ -213,7 +257,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   min-width: 72px;
   margin: 3px 13px 0 auto;
   background: var(--white);
-  color: #23262d;
+  color: var(--brand-dark);
   letter-spacing: -0.44px;
 }
 
@@ -473,7 +517,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .questions details {
   position: relative;
   min-height: 52px;
-  background: var(--faq-background);
+  background: var(--subtle-surface);
 }
 
 .questions summary {
@@ -768,8 +812,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .contact-button {
   flex: 0 0 355px;
   margin-top: 12px;
-  background: var(--contact-button);
-  color: var(--contact-button-text);
+  background: var(--button-background);
+  color: var(--button-text);
 }
 
 /* Footer */
@@ -828,8 +872,8 @@ footer {
   align-items: center;
   justify-content: space-between;
   padding: 0 60px 0 70px;
-  background: var(--footer-bar);
-  color: var(--copyright);
+  background: var(--brand-dark);
+  color: var(--brand-muted);
   font-size: 20px;
 }
 
@@ -867,24 +911,12 @@ footer {
     margin-right: 13.5px;
   }
 
-  .hero h1 {
-    transform: translateY(-4px);
-  }
-
-  .experience strong, .about h2, .delivery-gallery h3 {
+  .experience strong {
     transform: translateY(-2px);
   }
 
   .about-copy {
     padding-top: 1px;
-  }
-
-  .faq-heading h2 {
-    transform: translateY(-3px);
-  }
-
-  .testimonials h2 {
-    transform: translateY(-1px);
   }
 
   .footer-bottom p {
@@ -919,6 +951,10 @@ footer {
 
   .hero h1 {
     line-height: 1.15;
+  }
+
+  .hero .heading-art {
+    row-gap: 18px;
   }
 
   .about, .categories, .services, .faq, .testimonials, .delivery-copy {
@@ -1041,6 +1077,10 @@ footer {
 
   .hero h1 {
     font-size: 31px;
+  }
+
+  .hero .heading-art svg {
+    width: 340px;
   }
 
   .hero-copy p {
@@ -1181,6 +1221,10 @@ footer {
     color: var(--white);
     font-size: 33px;
     line-height: 1.2;
+  }
+
+  .delivery-gallery h3 svg {
+    width: 160px;
   }
 
   .delivery-side, .delivery-line, .find-location::before {

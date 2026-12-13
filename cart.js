@@ -1,0 +1,75 @@
+const cartLayout = document.querySelector("#cart-layout");
+const cartEmpty = document.querySelector("#cart-empty");
+const cartItems = document.querySelector("#cart-items");
+const cartTemplate = document.querySelector("#cart-item");
+const cartStatus = document.querySelector("#cart-status");
+
+function updateQuantity(item, change) {
+  const cart = readCart();
+  const current = cart[item.id] || 0;
+  const quantity = change === "remove" ? 0 : current + change;
+
+  if (!current || quantity > maxQuantity) {
+    renderCart();
+    return;
+  }
+
+  if (quantity > 0) {
+    cart[item.id] = quantity;
+  } else {
+    delete cart[item.id];
+  }
+
+  if (!saveCart(cart)) {
+    cartStatus.textContent = "Your browser couldn’t update the cart. Please try again.";
+    return;
+  }
+
+  renderCart();
+  cartStatus.textContent = quantity ? `Quantity updated to ${quantity}.` : `${item.name} removed.`;
+
+  const updatedRow = document.getElementById(item.id);
+  if (updatedRow) {
+    const button = updatedRow.querySelector(change > 0 ? ".quantity-increase" : ".quantity-decrease");
+    (button.disabled ? updatedRow.querySelector(".cart-remove") : button).focus();
+  } else {
+    const nextButton = cartItems.querySelector(".cart-remove") || document.querySelector("#browse-products");
+    nextButton.focus();
+  }
+}
+
+function renderCart() {
+  const items = getCartItems();
+  const count = getItemCount(items);
+  cartLayout.hidden = count === 0;
+  cartEmpty.hidden = count > 0;
+  document.querySelector("#cart-item-count").textContent = count ? `${count} ${count === 1 ? "item" : "items"}` : "";
+  document.querySelector("#cart-total").textContent = formatPrice(getCartTotal(items));
+  cartItems.replaceChildren();
+
+  for (const item of items) {
+    const row = cartTemplate.content.cloneNode(true);
+    row.querySelector(".cart-item").id = item.id;
+    row.querySelector(".cart-image").src = item.image;
+    row.querySelector(".cart-item-name").textContent = item.name;
+    row.querySelector(".cart-unit-price").textContent = `${formatPrice(item.price)} each`;
+    row.querySelector(".cart-line-total").textContent = formatPrice(item.price * item.quantity);
+    row.querySelector(".quantity-value").textContent = item.quantity;
+
+    const decrease = row.querySelector(".quantity-decrease");
+    const increase = row.querySelector(".quantity-increase");
+    const remove = row.querySelector(".cart-remove");
+    decrease.disabled = item.quantity === 1;
+    increase.disabled = item.quantity === maxQuantity;
+    decrease.setAttribute("aria-label", `Decrease quantity of ${item.name}`);
+    increase.setAttribute("aria-label", `Increase quantity of ${item.name}`);
+    remove.setAttribute("aria-label", `Remove ${item.name}`);
+    decrease.addEventListener("click", () => updateQuantity(item, -1));
+    increase.addEventListener("click", () => updateQuantity(item, 1));
+    remove.addEventListener("click", () => updateQuantity(item, "remove"));
+    cartItems.append(row);
+  }
+}
+
+watchCart(renderCart);
+renderCart();
