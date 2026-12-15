@@ -56,5 +56,24 @@ checkoutForm.addEventListener("submit", async event => {
   }
 });
 
+async function loadCheckoutUser() {
+  const user = await getCurrentUser();
+  const hint = document.querySelector("#checkout-auth-hint");
+  if (user) {
+    const nameInput = checkoutForm.elements.fullName;
+    const emailInput = checkoutForm.elements.email;
+    if (!nameInput.value) nameInput.value = user.name;
+    if (!emailInput.value) emailInput.value = user.email;
+  } else if (hint) {
+    hint.hidden = false;
+    hint.append("Have an account? ");
+    const link = document.createElement("a");
+    link.href = "login.html?next=" + encodeURIComponent("checkout.html");
+    link.textContent = "Log in";
+    hint.append(link);
+  }
+}
+
 startStore(renderCheckout);
+loadCheckoutUser();
 window.addEventListener("storage", renderCheckout);

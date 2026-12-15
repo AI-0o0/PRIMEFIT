@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="store.css">
   <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
   <script src="store.js" defer></script>
   <script src="checkout.js" defer></script>
 </head>
@@ -18,6 +19,7 @@
         <a href="index.html">Home</a>
         <a href="products.html">Products</a>
         <a href="cart.html" class="store-cart-link">Cart <span class="cart-count" data-cart-count>0</span></a>
+        <span class="store-auth" data-auth-nav></span>
       </nav>
     </div>
   </header>
@@ -27,6 +29,7 @@
       <a class="store-back" href="cart.html">← Cart</a>
       <h1>Checkout</h1>
       <p class="store-muted">Use sample contact details. Orders are saved locally. No payment will be collected.</p>
+      <p class="checkout-auth-hint" id="checkout-auth-hint" hidden></p>
     </div>
     <p class="store-status" id="checkout-status" role="status"></p>
     <section class="store-empty" id="checkout-empty" hidden aria-labelledby="checkout-empty-title">
