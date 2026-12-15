@@ -2,9 +2,9 @@
 
 ## Quick Start (Run Locally)
 
-Requirements: Node.js 22+ (the npm scripts use `--env-file-if-exists`) and a running MongoDB server.
+Requirements: **Node.js 22+** (the npm scripts use `--env-file-if-exists`) and a running **MongoDB** server. Install Node.js, install/start MongoDB locally, then follow the steps below.
 
-1. From the repository root, create `.env` and set `MONGO_URI`:
+1. From the repository root, create `.env`, set `MONGO_URI`, and review the environment variables:
 
    ```bash
    cp .env.example .env
@@ -13,7 +13,7 @@ Requirements: Node.js 22+ (the npm scripts use `--env-file-if-exists`) and a run
    # JWT_SECRET is optional in development; see Environment Variables below.
    ```
 
-2. Install dependencies, seed the database, and start the server:
+2. From the `backend/` folder, install dependencies, seed the database, and start the server:
 
    ```bash
    cd backend
@@ -33,7 +33,7 @@ Requirements: Node.js 22+ (the npm scripts use `--env-file-if-exists`) and a run
 
 ## Overview
 
-PrimeFit is a fitness gear store built as a web programming project on the `feature/auth` branch. It includes a responsive landing page, a product catalog backed by MongoDB, a cart, guest checkout, customer accounts with cookie-based auth, staff roles and permissions, an admin area (dashboard, products, orders, users and store settings), and optional tagged demo data.
+PrimeFit is a fitness gear store built as a web programming project. The idea is a one-stop online shop for supplements, training equipment, apparel, and accessories, with a responsive storefront, MongoDB-backed catalog, cart, guest checkout, customer accounts, staff roles and permissions, and an admin area for products, orders, users, and store settings.
 
 ## Features
 
@@ -42,6 +42,7 @@ PrimeFit is a fitness gear store built as a web programming project on the `feat
 - REST API built with Express and Mongoose (MongoDB).
 - Guest browsing, cart, and checkout work with no account required.
 - Optional customer signup/login using an httpOnly cookie session.
+- Customer account page (`account.html`) with personal order history and tracking, eligible-order cancellation with stock restoration, editable contact information, email/password changes, and logout. Staff can also view their own account.
 - Staff roles: `customer`, `support`, `admin`, and `super_admin`, with server-side `requireRole` guards.
 - Seeded bootstrap `super_admin` account with a development default (or env overrides); super admins can add `admin` and `support` accounts in Users & Roles.
 - Admin area with a shared shell: dashboard stats, product CRUD, order management with status updates, users/roles management, and store contact settings.
@@ -51,10 +52,24 @@ PrimeFit is a fitness gear store built as a web programming project on the `feat
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express 5, Mongoose, MongoDB.
-- **Auth:** bcryptjs password hashing, JSON Web Tokens in an httpOnly cookie, express-rate-limit.
-- **Frontend:** static HTML, CSS, and vanilla JavaScript.
-- **Database:** local MongoDB (`mongodb://127.0.0.1:27017/primefit` by default).
+### Frontend
+
+- **UI:** semantic static HTML5, modern CSS with shared PrimeFit light/dark theme variables, and responsive layouts.
+- **Interactivity:** vanilla JavaScript (no framework), `fetch`-based API calls, dynamic product/category/order rendering, and accessible expandable controls.
+- **Session UX:** shared auth navigation, customer account page, admin shell, and httpOnly-cookie session handling.
+- **Assets:** local fonts, SVG icons, and product imagery under `frontend/assets/`.
+
+### Backend
+
+- **Runtime:** Node.js 22+ with CommonJS modules.
+- **HTTP API:** Express 5 with JSON middleware, cookie parsing, static-file serving, and role-based middleware.
+- **Data layer:** MongoDB accessed through Mongoose 8 with validated schemas.
+- **Authentication:** bcryptjs password hashing, JSON Web Tokens in an httpOnly cookie, and express-rate-limit on signup/login.
+- **Testing:** Node/Python API assertions plus headless Firefox browser E2E checks.
+
+### Database
+
+- Local MongoDB (`mongodb://127.0.0.1:27017/primefit` by default).
 
 ## Project Structure
 
@@ -64,15 +79,18 @@ backend/
   data.js              seed categories, products, and default store settings
   seed.js              seeds categories, products, settings, the super_admin account, and optional demo data
   server.js            Express app and API routes (products, orders, settings, static frontend)
+  orderStock.js        shared order cancellation and stock-restoration logic
   models/              Category, DemoMeta, Order, Product, Settings, User
   routes/auth.js       /api/auth routes
   routes/admin.js      /api/admin routes (dashboard stats and users & roles)
+  routes/account.js    authenticated customer account routes (orders, profile, password)
 frontend/
   index.html           landing page
   products.html        catalog
   product-details.html single product page
   cart.html            cart
   checkout.html        checkout (guest or logged in)
+  account.html         customer account (orders, profile, password, logout)
   login.html           login page
   signup.html          customer signup page
   admin.html           admin dashboard
@@ -90,11 +108,13 @@ frontend/
   manage.html          redirects to admin-products.html (staff only)
   api.js               shared fetch wrapper
   auth.js              shared auth helpers for the store pages
+  account.js           account page orders, profile, password, and logout logic
   categories.js        loads landing category cards from /api/categories
   landing-settings.js  fills landing contact text from /api/settings with fallback
+  account.css          customer account layout and status styles
   store.css            store and auth styles
   styles.css           landing styles and theme variables
-screenshots/           light/dark screenshots of the store pages
+screenshots/           light/dark screenshots of the main pages
 ```
 
 ## Environment Variables
@@ -137,6 +157,8 @@ screenshots/           light/dark screenshots of the store pages
 | Store settings: view public values | Yes | Yes (public API) | Read-only in admin page | Editable |
 | Store settings: update (`PUT /api/settings`) | No (`403`) | No (`403`) | No (`403`) | Yes |
 | Admin Settings page (`admin-settings.html`) | Cannot open (redirects to store) | Cannot open (redirects to dashboard) | Opens read-only | Opens editable |
+| Personal account page (`account.html`) | Own account | Own account | Own account | Own account |
+| Own order history / cancel eligible orders | Yes | Own account only | Own account only | Own account only |
 
 Guests receive `401` on protected API routes. Staff-only admin pages redirect guests to login.
 
@@ -216,6 +238,23 @@ deltas. Real users, real orders, and products are left untouched.
 
 Login and signup are rate limited to 20 attempts per 15 minutes per IP.
 
+### Customer Account
+
+All account routes use `requireAuth`. The authenticated cookie identifies the account; the
+client never sends a user id. Responses never include `passwordHash`.
+
+| Method | Route | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/account/orders` | Authenticated | Returns only orders whose `user` is the current logged-in user, newest first. Guests receive `401`; another customer's orders are never returned. |
+| `PUT` | `/api/account/orders/:id/cancel` | Authenticated | Cancels one of the current user's `pending` or `confirmed` orders and restores its reserved stock. Another user's or unknown order returns `404`; shipped/delivered/cancelled orders return `409`. |
+| `PUT` | `/api/account/profile` | Authenticated | Updates `name`, `phone`, `address`, and `city`. Changing `email` requires the correct current password; invalid email returns `400` and a duplicate email returns `409`. |
+| `PUT` | `/api/account/password` | Authenticated | Verifies the current password with bcrypt and hashes the new password (minimum 8 characters). A wrong current password returns `401`; the current session remains valid after a successful change. |
+
+The customer account page is `account.html`: a logged-in customer's name in the store navigation
+links to it, guests are redirected to `login.html?next=account.html`, and staff may also view
+their own account. It contains My Orders (tracking, expandable line items/address, and eligible
+cancellation), My Information, Change Password, and Logout.
+
 ### Categories and Products
 
 | Method | Route | Access | Description |
@@ -263,7 +302,7 @@ name, email, role badge, joined date, order count and active toggle, role select
 and a staff account creation form for super admins. Admin accounts see a read-only directory;
 support gets `403` on the users API and is redirected from the page.
 
-### Orders
+## Orders
 
 | Method | Route | Access | Description |
 | --- | --- | --- | --- |
@@ -277,18 +316,51 @@ item details, and a per-order status dropdown. Cancelling an order restores its 
 moving a cancelled order back to another status re-reserves stock and returns `409` with a clear
 message (without changing the order or partially altering stock) when stock is insufficient.
 
+## Complete API Route Index
+
+Every route exposed by the application is listed below. The detailed sections above explain
+request bodies, validation, and edge cases.
+
+| Method | Route | Access | What it does |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/signup` | Public | Creates a customer account and starts a cookie session. |
+| `POST` | `/api/auth/login` | Public | Verifies credentials and starts a cookie session. |
+| `POST` | `/api/auth/logout` | Public | Clears the auth cookie. |
+| `GET` | `/api/auth/me` | Optional | Returns the current safe user payload or `null`. |
+| `GET` | `/api/categories` | Public | Lists store categories. |
+| `GET` | `/api/products` | Public | Lists products, optionally filtered by `?category=`. |
+| `GET` | `/api/products/:id` | Public | Returns one product. |
+| `POST` | `/api/products` | Admin / super_admin | Creates a product. |
+| `PUT` | `/api/products/:id` | Admin / super_admin | Updates a product. |
+| `DELETE` | `/api/products/:id` | Admin / super_admin | Deletes a product. |
+| `GET` | `/api/orders` | Admin / support / super_admin | Lists all orders for staff. |
+| `POST` | `/api/orders` | Public / optional login | Places a guest order or links an order to the current user. |
+| `PUT` | `/api/orders/:id/status` | Admin / support / super_admin | Changes an order status and manages stock reservation. |
+| `GET` | `/api/settings` | Public | Returns store contact settings. |
+| `PUT` | `/api/settings` | Super_admin | Updates store contact settings. |
+| `GET` | `/api/account/orders` | Authenticated | Lists only the current user's orders. |
+| `PUT` | `/api/account/orders/:id/cancel` | Authenticated | Cancels an eligible order owned by the current user. |
+| `PUT` | `/api/account/profile` | Authenticated | Updates the current user's profile and optionally their email. |
+| `PUT` | `/api/account/password` | Authenticated | Changes the current user's password. |
+| `GET` | `/api/admin/stats` | Admin / support / super_admin | Returns role-aware dashboard statistics. |
+| `GET` | `/api/admin/users` | Admin / super_admin | Lists users for the Users & Roles page. |
+| `POST` | `/api/admin/users` | Super_admin | Creates a staff account. |
+| `PUT` | `/api/admin/users/:id/role` | Super_admin | Changes an account role. |
+| `PUT` | `/api/admin/users/:id/active` | Super_admin | Enables or disables an account. |
+
 ## Optional Login and Guest Checkout
 
 - Guests can browse products, manage the cart, and place orders without logging in.
 - The store header shows Login / Sign up when logged out and the user name plus Logout when
-  logged in. An Admin link appears only for staff accounts.
-- On checkout, logged-in users have their name and email prefilled (still editable); guests
-  see a non-blocking "Have an account? Log in" link.
+  logged in. A customer's name links to `account.html`; staff keep the Admin link behavior.
+- On checkout, logged-in users have their saved name, email, phone, city, and address prefilled
+  (still editable); guests see a non-blocking "Have an account? Log in" link.
 - The landing page (`index.html`) is unchanged by auth and does not include auth navigation.
 
 ## Screenshots (Light / Dark)
 
-Both themes are captured in the `screenshots/` folder:
+The main pages are captured in both themes in the `screenshots/` folder. Open the images directly
+from the links below:
 
 | Page | Light | Dark |
 | --- | --- | --- |
@@ -297,10 +369,17 @@ Both themes are captured in the `screenshots/` folder:
 | Product details | [details-light.png](screenshots/details-light.png) | [details-dark.png](screenshots/details-dark.png) |
 | Cart | [cart-light.png](screenshots/cart-light.png) | [cart-dark.png](screenshots/cart-dark.png) |
 | Checkout | [checkout-light.png](screenshots/checkout-light.png) | [checkout-dark.png](screenshots/checkout-dark.png) |
+| Customer account | [account-light.png](screenshots/account-light.png) | [account-dark.png](screenshots/account-dark.png) |
 | Manage (legacy redirect) | [manage-light.png](screenshots/manage-light.png) | [manage-dark.png](screenshots/manage-dark.png) |
 
 ## Team
 
-| Name | ID | Contribution |
+Replace each TODO with the real full name, student ID, and that member's main contribution
+before final submission. No names or IDs are invented in this repository.
+
+| Full Name | Student ID | Main Contribution |
 | --- | --- | --- |
-| TODO: team member name | TODO: student ID | TODO: contribution |
+| TODO: team member full name | TODO: student ID | TODO: main contribution |
+| TODO: team member full name | TODO: student ID | TODO: main contribution |
+| TODO: team member full name | TODO: student ID | TODO: main contribution |
+| TODO: team member full name | TODO: student ID | TODO: main contribution |

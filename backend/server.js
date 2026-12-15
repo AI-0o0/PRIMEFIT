@@ -8,7 +8,9 @@ const Order = require('./models/Order');
 const Settings = require('./models/Settings');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
+const accountRoutes = require('./routes/account');
 const { optionalAuth, requireRole, ensureJwtSecret } = require('./auth');
+const { cancelOrderAndRestoreStock } = require('./orderStock');
 const data = require('./data');
 
 const app = express();
@@ -26,6 +28,7 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/account', accountRoutes);
 
 
 const SETTINGS_ID = 'store';
@@ -164,20 +167,7 @@ app.put('/api/orders/:id/status', requireOrderStaff, async function (req, res) {
   if (currentStatus === nextStatus) return res.json(order);
 
   if (nextStatus === 'cancelled') {
-    const restored = [];
-    try {
-      for (const item of order.items) {
-        await Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } });
-        restored.push(item);
-      }
-      order.status = 'cancelled';
-      await order.save();
-    } catch (error) {
-      for (const item of restored) {
-        await Product.updateOne({ _id: item.product }, { $inc: { stock: -item.quantity } });
-      }
-      throw error;
-    }
+    await cancelOrderAndRestoreStock(order);
     return res.json(order);
   }
 

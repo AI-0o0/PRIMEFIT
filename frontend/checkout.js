@@ -60,10 +60,17 @@ async function loadCheckoutUser() {
   const user = await getCurrentUser();
   const hint = document.querySelector("#checkout-auth-hint");
   if (user) {
-    const nameInput = checkoutForm.elements.fullName;
-    const emailInput = checkoutForm.elements.email;
-    if (!nameInput.value) nameInput.value = user.name;
-    if (!emailInput.value) emailInput.value = user.email;
+    const savedValues = {
+      fullName: user.name,
+      email: user.email,
+      phone: user.phone,
+      city: user.city,
+      address: user.address
+    };
+    for (const [field, value] of Object.entries(savedValues)) {
+      const input = checkoutForm.elements[field];
+      if (input && !input.value && value) input.value = value;
+    }
   } else if (hint) {
     hint.hidden = false;
     hint.append("Have an account? ");

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>My Account | PrimeFit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="account.css">
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="account.js" defer></script>
+</head>
+<body class="store-page account-page">
+  <header class="store-header">
+    <div class="store-wrap store-header-inner">
+      <a class="wordmark store-wordmark" href="index.html">PRIMEFIT</a>
+      <nav class="store-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html" class="store-cart-link">Cart <span class="cart-count" data-cart-count>0</span></a>
+        <span class="store-auth" data-auth-nav></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="store-wrap store-main">
+    <p class="store-status" id="account-page-status" role="status">Checking access…</p>
+
+    <div id="account-app" hidden>
+      <div class="account-page-head">
+        <div class="store-heading">
+          <a class="store-back" href="products.html">← Continue shopping</a>
+          <h1>My account</h1>
+          <p class="store-muted" id="account-identity"></p>
+        </div>
+        <button class="store-button" id="account-logout" type="button">Logout</button>
+      </div>
+
+      <section class="store-panel account-orders-panel" aria-labelledby="account-orders-title">
+        <div class="account-panel-head">
+          <div>
+            <h2 id="account-orders-title">My Orders</h2>
+            <p class="store-muted" id="account-orders-summary">Loading orders…</p>
+          </div>
+          <button class="store-button" id="account-orders-refresh" type="button">Refresh</button>
+        </div>
+        <p class="store-status account-form-status" id="account-orders-status" role="status"></p>
+        <div class="account-orders-list" id="account-orders-list"></div>
+        <div class="store-empty account-orders-empty" id="account-orders-empty" hidden>
+          <h3>No orders yet</h3>
+          <p>Your completed orders will appear here.</p>
+          <a class="store-button" href="products.html">Browse products</a>
+        </div>
+      </section>
+
+      <div class="account-forms-grid">
+        <section class="store-panel account-form-panel" aria-labelledby="account-info-title">
+          <h2 id="account-info-title">My Information</h2>
+          <p class="store-muted account-panel-intro">These details prefill your delivery information at checkout.</p>
+          <form id="account-profile-form" class="account-profile-form">
+            <div class="checkout-fields">
+              <div class="store-field full-field">
+                <label for="account-name">Full name</label>
+                <input id="account-name" name="name" autocomplete="name" maxlength="80" required>
+              </div>
+              <div class="store-field full-field">
+                <label for="account-email">Email</label>
+                <input id="account-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+              </div>
+              <div class="store-field">
+                <label for="account-phone">Phone</label>
+                <input id="account-phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
+              </div>
+              <div class="store-field">
+                <label for="account-city">City</label>
+                <input id="account-city" name="city" autocomplete="address-level2" maxlength="80">
+              </div>
+              <div class="store-field full-field">
+                <label for="account-address">Address</label>
+                <input id="account-address" name="address" autocomplete="street-address" maxlength="200">
+              </div>
+              <div class="store-field full-field" id="account-email-password-field">
+                <label for="account-current-email-password">Current password (required to change email)</label>
+                <input id="account-current-email-password" name="currentPassword" type="password" autocomplete="current-password">
+              </div>
+            </div>
+            <p class="store-status account-form-status" id="account-profile-status" role="status"></p>
+            <button class="store-button store-primary" type="submit">Save information</button>
+          </form>
+        </section>
+
+        <section class="store-panel account-form-panel" aria-labelledby="account-password-title">
+          <h2 id="account-password-title">Change Password</h2>
+          <p class="store-muted account-panel-intro">Use at least 8 characters. Your current session stays logged in.</p>
+          <form id="account-password-form" class="account-password-form">
+            <div class="store-field">
+              <label for="account-current-password">Current password</label>
+              <input id="account-current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="store-field">
+              <label for="account-new-password">New password</label>
+              <input id="account-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+            <div class="store-field">
+              <label for="account-confirm-password">Confirm new password</label>
+              <input id="account-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+            </div>
+            <p class="store-status account-form-status" id="account-password-status" role="status"></p>
+            <button class="store-button store-primary" type="submit">Change password</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-wrap store-footer-inner">
+      <p>© 2026 PrimeFit</p>
+      <a href="index.html#contact">Contact us</a>
+    </div>
+  </footer>
+</body>
+</html>

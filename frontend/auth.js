@@ -58,9 +58,15 @@ async function refreshAuthNav(user) {
   for (const container of containers) {
     container.replaceChildren();
     if (current) {
-      const name = document.createElement("span");
+      // Customers open their account by clicking their name. Staff keep the
+      // existing name + Admin link behavior.
+      const name = document.createElement(current.role === "customer" ? "a" : "span");
       name.className = "store-user-name";
       name.textContent = current.name;
+      if (current.role === "customer") {
+        name.href = "account.html";
+        name.setAttribute("aria-label", "Open my account");
+      }
       container.append(name);
       if (isStaffRole(current.role)) {
         const admin = document.createElement("a");

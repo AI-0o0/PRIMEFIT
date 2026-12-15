@@ -70,6 +70,9 @@ function publicUser(user) {
     id: String(user._id),
     name: user.name,
     email: user.email,
+    phone: user.phone || '',
+    address: user.address || '',
+    city: user.city || '',
     role: user.role,
     isActive: user.isActive !== false
   };

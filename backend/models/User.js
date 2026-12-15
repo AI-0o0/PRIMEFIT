@@ -13,6 +13,9 @@ const userSchema = new mongoose.Schema({
     match: /^\S+@\S+\.\S+$/
   },
   passwordHash: { type: String, required: true, select: false },
+  phone: { type: String, trim: true, maxlength: 30, default: '' },
+  address: { type: String, trim: true, maxlength: 200, default: '' },
+  city: { type: String, trim: true, maxlength: 80, default: '' },
   role: { type: String, enum: ROLES, default: 'customer', required: true },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
