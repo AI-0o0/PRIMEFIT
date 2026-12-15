@@ -17,22 +17,68 @@
   <script src="api.js" defer></script>
   <script src="auth.js" defer></script>
   <script src="admin-shell.js" defer></script>
-  <script src="admin-placeholder.js" defer></script>
+  <script src="admin-orders.js" defer></script>
 </head>
-<body class="admin-body" data-admin-page="orders" data-admin-title="Orders">
+<body class="admin-body" data-admin-page="orders">
   <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
+
   <div class="admin-app" id="admin-app" hidden>
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+
     <div class="admin-main">
       <header class="admin-topbar" id="admin-topbar"></header>
+
       <main class="admin-content">
         <div class="admin-page-head">
           <div>
             <p class="eyebrow">Sales</p>
             <h2>Orders</h2>
-            <p>Order management is being wired into the admin area in a later step.</p>
+            <p>Review incoming orders, open their line items, and update fulfillment status. Cancelling an order returns its reserved stock.</p>
+          </div>
+          <div class="admin-page-actions">
+            <button class="store-button" id="orders-refresh" type="button">Refresh</button>
           </div>
         </div>
+
+        <p class="store-status" id="orders-status" role="status"></p>
+
+        <section class="admin-panel" aria-labelledby="orders-list-title">
+          <div class="admin-panel-head">
+            <div>
+              <h2 id="orders-list-title">All orders</h2>
+              <p class="admin-panel-sub" id="orders-summary">Loading orders…</p>
+            </div>
+          </div>
+
+          <div class="admin-tabs" id="order-tabs" role="tablist" aria-label="Filter orders by status">
+            <button class="admin-tab" type="button" role="tab" data-status="" aria-selected="true">All <span class="admin-tab-count" data-count="all">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-status="pending" aria-selected="false">Pending <span class="admin-tab-count" data-count="pending">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-status="confirmed" aria-selected="false">Confirmed <span class="admin-tab-count" data-count="confirmed">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-status="shipped" aria-selected="false">Shipped <span class="admin-tab-count" data-count="shipped">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-status="delivered" aria-selected="false">Delivered <span class="admin-tab-count" data-count="delivered">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-status="cancelled" aria-selected="false">Cancelled <span class="admin-tab-count" data-count="cancelled">0</span></button>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="orders-table" aria-label="Orders">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Change status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   </div>

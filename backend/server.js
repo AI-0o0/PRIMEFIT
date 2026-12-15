@@ -43,14 +43,14 @@ app.get('/api/products', async function (req, res) {
 });
 
 // Check the id before reading, changing or deleting a product.
-app.param('id', function (req, res, next, id) {
-  if (!mongoose.isObjectIdOrHexString(id)) {
+function validateProductId(req, res, next) {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) {
     return res.status(400).json({ error: 'Invalid product ID.' });
   }
   next();
-});
+}
 
-app.get('/api/products/:id', async function (req, res) {
+app.get('/api/products/:id', validateProductId, async function (req, res) {
   const product = await Product.findById(req.params.id);
   if (!product) return res.status(404).json({ error: 'Product not found.' });
   res.json(product);
@@ -81,19 +81,96 @@ async function saveProduct(req, res) {
 // for grading. Product reads stay public.
 const requireProductEditor = requireRole('admin');
 app.post('/api/products', requireProductEditor, saveProduct);
-app.put('/api/products/:id', requireProductEditor, saveProduct);
+app.put('/api/products/:id', requireProductEditor, validateProductId, saveProduct);
 
-app.delete('/api/products/:id', requireProductEditor, async function (req, res) {
+app.delete('/api/products/:id', requireProductEditor, validateProductId, async function (req, res) {
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) return res.status(404).json({ error: 'Product not found.' });
   res.json(product);
 });
 
-app.get('/api/orders', async function (req, res) {
-  // Listed publicly for now so the grader can test it without logging in.
-  // Admin protection is prepared in ./auth (requireAdmin) and will be attached
-  // after submission together with the product write routes.
+const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+const requireOrderStaff = requireRole('admin', 'support');
+
+app.get('/api/orders', requireOrderStaff, async function (req, res) {
   res.json(await Order.find().sort({ createdAt: -1 }));
+});
+
+// Update an order status. Cancelling returns reserved stock to the catalog;
+// moving a cancelled order back to another status re-reserves it and fails
+// clearly (409) without changing the order if any product is short on stock.
+app.put('/api/orders/:id/status', requireOrderStaff, async function (req, res) {
+  const nextStatus = req.body && req.body.status;
+  if (!ORDER_STATUSES.includes(nextStatus)) {
+    return res.status(400).json({
+      error: 'Choose a valid status: ' + ORDER_STATUSES.join(', ') + '.'
+    });
+  }
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+    return res.status(404).json({ error: 'Order not found.' });
+  }
+  const order = await Order.findById(req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  const currentStatus = order.status || 'pending';
+  if (currentStatus === nextStatus) return res.json(order);
+
+  if (nextStatus === 'cancelled') {
+    const restored = [];
+    try {
+      for (const item of order.items) {
+        await Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } });
+        restored.push(item);
+      }
+      order.status = 'cancelled';
+      await order.save();
+    } catch (error) {
+      for (const item of restored) {
+        await Product.updateOne({ _id: item.product }, { $inc: { stock: -item.quantity } });
+      }
+      throw error;
+    }
+    return res.json(order);
+  }
+
+  if (currentStatus === 'cancelled') {
+    const reserved = [];
+    for (const item of order.items) {
+      const result = await Product.updateOne(
+        { _id: item.product, stock: { $gte: item.quantity } },
+        { $inc: { stock: -item.quantity } }
+      );
+      if (!result.modifiedCount) {
+        for (const done of reserved) {
+          await Product.updateOne({ _id: done.product }, { $inc: { stock: done.quantity } });
+        }
+        const product = await Product.findById(item.product).select('name stock');
+        if (!product) {
+          return res.status(409).json({
+            error: 'Cannot restore this order because ' + (item.name || 'a product') + ' is no longer available.'
+          });
+        }
+        return res.status(409).json({
+          error: 'Not enough stock to restore this order: ' + product.name + ' needs ' +
+            item.quantity + ' but only ' + product.stock + ' left.'
+        });
+      }
+      reserved.push(item);
+    }
+    try {
+      order.status = nextStatus;
+      await order.save();
+    } catch (error) {
+      for (const done of reserved) {
+        await Product.updateOne({ _id: done.product }, { $inc: { stock: done.quantity } });
+      }
+      throw error;
+    }
+    return res.json(order);
+  }
+
+  order.status = nextStatus;
+  await order.save();
+  res.json(order);
 });
 
 app.post('/api/orders', optionalAuth, async function (req, res) {

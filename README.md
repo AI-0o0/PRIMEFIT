@@ -43,10 +43,11 @@ frontend/
   signup.html          customer signup page
   admin.html           admin dashboard
   admin-products.html  admin product management
-  admin-orders.html    admin orders (placeholder until wired in a later step)
+  admin-orders.html    admin orders table with status updates
   admin-users.html     admin users and roles (placeholder until wired in a later step)
   admin-settings.html  admin settings placeholder
   admin.js             dashboard logic
+  admin-orders.js      orders list, expandable items and status updates
   admin-products.js    product CRUD logic
   admin-shell.js       shared admin shell, role guard and theme toggle
   admin.css            admin layout styles (shared palette and theme variables)
@@ -158,8 +159,15 @@ All admin routes require a staff account. `GET /api/admin/stats` uses
 
 | Method | Route | Access | Description |
 | --- | --- | --- | --- |
-| `GET` | `/api/orders` | Public (for now) | Lists orders, newest first. Admin protection is prepared and commented in `server.js`. |
+| `GET` | `/api/orders` | Admin / support / super_admin | Lists orders, newest first. Guests get `401`, customers get `403`. |
 | `POST` | `/api/orders` | Public / optional login | Places an order as a guest or links it to the logged-in user. Prices are read from MongoDB and stock is reserved safely. |
+| `PUT` | `/api/orders/:id/status` | Admin / support / super_admin | Updates an order status (`pending`, `confirmed`, `shipped`, `delivered`, `cancelled`). Invalid status returns `400`, unknown order `404`. |
+
+Order management lives in the admin shell at `admin-orders.html`: a table with customer, phone,
+city, item count, total, payment, date and status badge, status filter tabs, expandable line
+item details, and a per-order status dropdown. Cancelling an order restores its reserved stock;
+moving a cancelled order back to another status re-reserves stock and returns `409` with a clear
+message (without changing the order or partially altering stock) when stock is insufficient.
 
 ## Optional Login and Guest Checkout
 
