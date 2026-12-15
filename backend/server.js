@@ -8,7 +8,7 @@ const Order = require('./models/Order');
 const Settings = require('./models/Settings');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
-const { optionalAuth, requireRole } = require('./auth');
+const { optionalAuth, requireRole, ensureJwtSecret } = require('./auth');
 const data = require('./data');
 
 const app = express();
@@ -18,10 +18,7 @@ if (!uri) {
   console.error('MONGO_URI is missing. Copy .env.example to .env and set it.');
   process.exit(1);
 }
-if (!process.env.JWT_SECRET) {
-  console.error('JWT_SECRET is missing. Copy .env.example to .env and set it.');
-  process.exit(1);
-}
+ensureJwtSecret();
 
 app.use(express.json());
 app.use(cookieParser());

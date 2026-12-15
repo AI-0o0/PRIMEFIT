@@ -1,19 +1,53 @@
 # PRIMEFIT
 
-PrimeFit is a fitness gear store built as a Phase 1 + Phase 2 web programming project.
-It includes a responsive landing page, a product catalog backed by MongoDB, a cart,
-guest checkout, product management, and optional customer accounts with a cookie-based
-login and a seeded admin role.
+## Quick Start (Run Locally)
+
+Requirements: Node.js 22+ (the npm scripts use `--env-file-if-exists`) and a running MongoDB server.
+
+1. From the repository root, create `.env` and set `MONGO_URI`:
+
+   ```bash
+   cp .env.example .env
+   # Edit .env and set MONGO_URI, for example:
+   # MONGO_URI=mongodb://127.0.0.1:27017/primefit
+   # JWT_SECRET is optional in development; see Environment Variables below.
+   ```
+
+2. Install dependencies, seed the database, and start the server:
+
+   ```bash
+   cd backend
+   npm install
+   npm run seed
+   npm run dev
+   ```
+
+3. Open `http://127.0.0.1:8081`.
+
+**Default admin login (development):** `admin@primefit.com` / `PrimeFitAdmin!2026` (role `super_admin`). Seeding without `ADMIN_EMAIL`/`ADMIN_PASSWORD` creates this account and prints a clear note that these are development defaults to change in production. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` to use your own credentials instead. Re-running the seed never overwrites an existing admin's password.
+
+- If `JWT_SECRET` is missing in development, the server does **not** crash: it prints a warning and uses an ephemeral random secret for that run. Login sessions reset on every server restart, so set `JWT_SECRET` in `.env` for stable sessions and always in production.
+- Only a missing `MONGO_URI` fails fast, with a clear message.
+- Normal seeding is idempotent: it does not duplicate categories/products and does not overwrite admin-edited store settings or existing admin passwords.
+- Optional demo data: run `SEED_DEMO=true npm run seed` from `backend/`. See [Optional Demo Data](#optional-demo-data).
+
+## Overview
+
+PrimeFit is a fitness gear store built as a web programming project on the `feature/auth` branch. It includes a responsive landing page, a product catalog backed by MongoDB, a cart, guest checkout, customer accounts with cookie-based auth, staff roles and permissions, an admin area (dashboard, products, orders, users and store settings), and optional tagged demo data.
 
 ## Features
 
-- Landing page with categories, services, FAQ, reviews, and contact sections.
-- Store pages: products, product details, cart, checkout, login, signup, and admin.
+- Landing page with categories loaded from the API, services, FAQ, reviews, and contact sections; contact info is loaded from the public settings API with hardcoded fallbacks.
+- Store pages: products, product details, cart, checkout, login, and signup.
 - REST API built with Express and Mongoose (MongoDB).
 - Guest browsing, cart, and checkout work with no account required.
 - Optional customer signup/login using an httpOnly cookie session.
-- Bootstrap `super_admin` account created from environment variables through the seed script; super admins can add `admin` and `support` accounts in Users & Roles.
+- Staff roles: `customer`, `support`, `admin`, and `super_admin`, with server-side `requireRole` guards.
+- Seeded bootstrap `super_admin` account with a development default (or env overrides); super admins can add `admin` and `support` accounts in Users & Roles.
+- Admin area with a shared shell: dashboard stats, product CRUD, order management with status updates, users/roles management, and store contact settings.
+- Store settings: public `GET /api/settings`; only a `super_admin` can update contact info (`storeName`, `email`, `phone`, `address`). Admins see settings read-only; support and customers cannot open the page.
 - Light and dark themes follow the operating system setting on store pages; the admin shell also has a manual light/dark toggle.
+- Optional local demo data (`SEED_DEMO=true`) with demo customers, staff, historical orders, and low-stock examples, plus clean removal (`SEED_DEMO=clean`).
 
 ## Tech Stack
 
@@ -26,11 +60,11 @@ login and a seeded admin role.
 
 ```
 backend/
-  auth.js              auth helpers and middleware (requireAuth, requireRole, requireAdmin, optionalAuth)
-  data.js              seed categories and products
-  seed.js              seeds categories, products, the super_admin account, and optional demo data
-  server.js            Express app and API routes
-  models/              Category, DemoMeta, Order, Product, User
+  auth.js              auth helpers and middleware (requireAuth, requireRole, requireAdmin, optionalAuth, JWT secret handling)
+  data.js              seed categories, products, and default store settings
+  seed.js              seeds categories, products, settings, the super_admin account, and optional demo data
+  server.js            Express app and API routes (products, orders, settings, static frontend)
+  models/              Category, DemoMeta, Order, Product, Settings, User
   routes/auth.js       /api/auth routes
   routes/admin.js      /api/admin routes (dashboard stats and users & roles)
 frontend/
@@ -45,86 +79,70 @@ frontend/
   admin-products.html  admin product management
   admin-orders.html    admin orders table with status updates
   admin-users.html     admin users, roles and account status
-  admin-settings.html  admin settings placeholder
+  admin-settings.html  admin store contact settings
   admin.js             dashboard logic
   admin-orders.js      orders list, expandable items and status updates
   admin-products.js    product CRUD logic
   admin-users.js       users directory, staff creation and role/active controls
+  admin-settings.js    settings form, save status and read-only admin view
   admin-shell.js       shared admin shell, role guard and theme toggle
   admin.css            admin layout styles (shared palette and theme variables)
   manage.html          redirects to admin-products.html (staff only)
   api.js               shared fetch wrapper
   auth.js              shared auth helpers for the store pages
+  categories.js        loads landing category cards from /api/categories
+  landing-settings.js  fills landing contact text from /api/settings with fallback
   store.css            store and auth styles
   styles.css           landing styles and theme variables
-screenshots/           light/dark screenshots of the pages
+screenshots/           light/dark screenshots of the store pages
 ```
-
-## Getting Started
-
-Requirements: Node.js 18+ and a running MongoDB server.
-
-1. Create the environment file at the repository root:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-2. Fill in `.env` (see the variables below). Generate a secret with:
-
-   ```bash
-   openssl rand -hex 32
-   ```
-
-3. Install dependencies and seed the database:
-
-   ```bash
-   cd backend
-   npm install
-   npm run seed
-   ```
-
-4. Start the server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Open `http://127.0.0.1:8081`.
-
-The seed script is idempotent: running it again does not duplicate products or categories.
 
 ## Environment Variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `NODE_ENV` | No | `development` or `production`. In production the auth cookie is marked `secure`. |
+| `NODE_ENV` | No | `development` or `production` (defaults to development behavior). In production the auth cookie is marked `secure`. |
 | `PORT` | No | Server port (default `8081`). |
-| `MONGO_URI` | Yes | MongoDB connection string, for example `mongodb://127.0.0.1:27017/primefit`. |
-| `JWT_SECRET` | Yes | Long random secret used to sign login cookies. The server exits with a clear message if it is missing. |
+| `MONGO_URI` | Yes | MongoDB connection string, for example `mongodb://127.0.0.1:27017/primefit`. Server and seed exit with a clear message if missing. |
+| `JWT_SECRET` | Optional in dev; set in production | Long random secret used to sign login cookies. If empty in development, the server generates an ephemeral random secret for that run and warns that sessions reset on restart. Set a stable value with `openssl rand -hex 32`. |
 | `ADMIN_NAME` | No | Display name for the seeded admin account (default `PrimeFit Admin`). |
-| `ADMIN_EMAIL` | No | Email for the seeded admin account. Admin seeding is skipped when empty. |
-| `ADMIN_PASSWORD` | No | Password for the seeded admin account. Choose a strong value in your local `.env`; never commit it. |
+| `ADMIN_EMAIL` | No | Email for the seeded admin account. If empty, the development default `admin@primefit.com` is used. |
+| `ADMIN_PASSWORD` | No | Password for the seeded admin account. If empty, the development default `PrimeFitAdmin!2026` is used; change this in production. |
 | `SEED_DEMO` | No | `true` seeds optional demo users, orders, and low-stock examples; `clean` removes tagged demo data and restores the demo stock adjustment. Leave unset for normal seeding. |
 
-`.env` is gitignored; `.env.example` contains placeholders only.
+`.env` is gitignored; `.env.example` contains safe defaults/comments and no real credentials. Copying `.env.example` to `.env` and setting only `MONGO_URI` is enough to run locally with the default admin and dev ephemeral JWT secret.
 
-## Admin Account
+## Admin Account and Roles
 
 - There is **no public admin signup**. Customer signup always creates the `customer` role.
-- The admin account is created by `npm run seed` from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
-- Running the seed again when the admin already exists does not overwrite the password.
-  If an existing account with the admin email has another role, it is promoted to `super_admin`
-  and its password is left unchanged.
-- Staff roles are `support`, `admin`, and `super_admin` (which passes every role check).
-  Signup always creates a `customer`. Disabled accounts (`isActive: false`) are signed out
-  on their next request.
+- The bootstrap `super_admin` is created by `npm run seed`:
+  - If `ADMIN_EMAIL`/`ADMIN_PASSWORD` are set, those credentials are used (and `ADMIN_NAME` if set).
+  - If they are not set, the development defaults are `admin@primefit.com` / `PrimeFitAdmin!2026`, with a console warning to change them in production.
+- Re-running seed never overwrites an existing admin's password. If an existing account with the admin email has another role, it is promoted to `super_admin` and its password is left unchanged.
+- Roles are `customer`, `support`, `admin`, and `super_admin`. `super_admin` passes every `requireRole` check. Signup always creates a `customer`. Disabled accounts (`isActive: false`) lose access immediately, including existing cookies; disabled login returns `403`.
 - After logging in, staff accounts are redirected to `admin.html`.
+
+### Roles and Permissions Summary
+
+| Capability | Customer | Support | Admin | Super_admin |
+| --- | --- | --- | --- | --- |
+| Browse store, cart, guest checkout | Yes | Yes | Yes | Yes |
+| Signup/login as customer account | Yes | — | — | — |
+| Admin dashboard | No | Orders-only view, no revenue | Full view with revenue | Full view with revenue |
+| Products: view public catalog | Yes | Yes | Yes | Yes |
+| Products: create/edit/delete | No (`403`) | No (`403`) | Yes | Yes |
+| Orders: list/update status | No (`403`) | Yes | Yes | Yes |
+| Users directory | No | No (`403`) | Read-only | Yes, full management |
+| Create staff / change roles / enable-disable accounts | No | No (`403`) | No (`403`) | Yes |
+| Store settings: view public values | Yes | Yes (public API) | Read-only in admin page | Editable |
+| Store settings: update (`PUT /api/settings`) | No (`403`) | No (`403`) | No (`403`) | Yes |
+| Admin Settings page (`admin-settings.html`) | Cannot open (redirects to store) | Cannot open (redirects to dashboard) | Opens read-only | Opens editable |
+
+Guests receive `401` on protected API routes. Staff-only admin pages redirect guests to login.
 
 ## Optional Demo Data
 
-Normal `npm run seed` behavior is unchanged: without `SEED_DEMO=true` it only seeds categories,
-products, and the bootstrap admin, and it does **not** delete any existing demo data.
+Normal `npm run seed` behavior: without `SEED_DEMO=true` it only seeds categories, products, default store settings, and the bootstrap admin, and it does **not** delete any existing demo data.
 
 To make the admin dashboard look active in demos, run the seed from `backend/` with the flag:
 
@@ -192,7 +210,7 @@ deltas. Real users, real orders, and products are left untouched.
 | Method | Route | Access | Description |
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/signup` | Public | Creates a `customer` account, sets the auth cookie, returns `{ user }`. Duplicate email returns `409`. |
-| `POST` | `/api/auth/login` | Public | Verifies email and password, sets the auth cookie, returns `{ user }`. Invalid credentials return `401`. |
+| `POST` | `/api/auth/login` | Public | Verifies email and password, sets the auth cookie, returns `{ user }`. Invalid credentials return `401`; disabled accounts return `403`. |
 | `POST` | `/api/auth/logout` | Public | Clears the auth cookie and returns `{ ok: true }`. |
 | `GET` | `/api/auth/me` | Optional | Returns `{ user }` for the current cookie, or `{ user: null }`. |
 
@@ -212,8 +230,19 @@ Login and signup are rate limited to 20 attempts per 15 minutes per IP.
 Product reads stay public. Product writes require `requireRole('admin')`: guests get `401`,
 customers and support get `403`, and admin/super_admin succeed. The public `manage.html`
 page redirects to `admin-products.html`; product management lives inside the admin shell at
-`admin-products.html` (staff only). The `phase-2` branch keeps the old public manage page for
-grading.
+`admin-products.html` (staff only).
+
+### Store Settings
+
+| Method | Route | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/settings` | Public | Returns the store contact settings: `storeName`, `email`, `phone`, `address`. Falls back to landing defaults if no document is seeded yet. |
+| `PUT` | `/api/settings` | Super_admin | Updates any provided subset of `storeName`, `email`, `phone`, `address`. Validates non-empty trimmed strings, email format, max lengths, and rejects unknown fields with `400`. Guests get `401`; customer/support/admin get `403`. |
+
+The landing page (`index.html`) loads `/api/settings` and updates only existing contact text
+values with `textContent`, preserving the hardcoded fallback text if the request fails or a field
+is empty. The admin Settings page (`admin-settings.html`) is editable for `super_admin`,
+read-only for `admin`, and inaccessible to `support` and `customer`.
 
 ### Admin
 
@@ -223,6 +252,7 @@ All admin routes require a staff account. `GET /api/admin/stats` uses
 
 | Method | Route | Access | Description |
 | --- | --- | --- | --- |
+| `GET` | `/api/admin/stats` | Admin / support / super_admin | Dashboard stats. Support receives `view: "orders"` with orders-only KPIs/chart and no revenue fields; admin/super_admin receive `view: "full"` with revenue, orders chart, and low-stock products. |
 | `GET` | `/api/admin/users` | Admin / super_admin | Lists users with `id`, `name`, `email`, `role`, `isActive`, `createdAt` and `orderCount`. Support gets `403`; `passwordHash` is never returned. |
 | `POST` | `/api/admin/users` | Super_admin | Creates an account (`name`, `email`, `password`, `role`) without changing the caller's session. Invalid role `400`, duplicate email `409`, password under 8 characters `400`. |
 | `PUT` | `/api/admin/users/:id/role` | Super_admin | Changes a user's role. Invalid role `400`, unknown user `404`; blocks changing your own role and demoting the last active `super_admin`. |
@@ -231,8 +261,7 @@ All admin routes require a staff account. `GET /api/admin/stats` uses
 Users & Roles lives at `admin-users.html` inside the admin shell: role filter tabs, a table with
 name, email, role badge, joined date, order count and active toggle, role selection per user,
 and a staff account creation form for super admins. Admin accounts see a read-only directory;
-support gets `403` on the users API and is redirected from the page. `admin-settings.html` is a
-placeholder inside the shell.
+support gets `403` on the users API and is redirected from the page.
 
 ### Orders
 
@@ -255,15 +284,23 @@ message (without changing the order or partially altering stock) when stock is i
   logged in. An Admin link appears only for staff accounts.
 - On checkout, logged-in users have their name and email prefilled (still editable); guests
   see a non-blocking "Have an account? Log in" link.
-- The landing page (`index.html`) is unchanged and does not include auth navigation.
+- The landing page (`index.html`) is unchanged by auth and does not include auth navigation.
 
-## Screenshots
+## Screenshots (Light / Dark)
 
-Light and dark screenshots for home, products, product details, cart, checkout, and manage
-are in the `screenshots/` folder.
+Both themes are captured in the `screenshots/` folder:
+
+| Page | Light | Dark |
+| --- | --- | --- |
+| Home | [home-light.png](screenshots/home-light.png) | [home-dark.png](screenshots/home-dark.png) |
+| Products | [products-light.png](screenshots/products-light.png) | [products-dark.png](screenshots/products-dark.png) |
+| Product details | [details-light.png](screenshots/details-light.png) | [details-dark.png](screenshots/details-dark.png) |
+| Cart | [cart-light.png](screenshots/cart-light.png) | [cart-dark.png](screenshots/cart-dark.png) |
+| Checkout | [checkout-light.png](screenshots/checkout-light.png) | [checkout-dark.png](screenshots/checkout-dark.png) |
+| Manage (legacy redirect) | [manage-light.png](screenshots/manage-light.png) | [manage-dark.png](screenshots/manage-dark.png) |
 
 ## Team
 
 | Name | ID | Contribution |
 | --- | --- | --- |
-| (add team member) | (add ID) | (add contribution) |
+| TODO: team member name | TODO: student ID | TODO: contribution |

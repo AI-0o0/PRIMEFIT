@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -8,10 +9,26 @@ const TOKEN_DAYS = 7;
 const BCRYPT_ROUNDS = 12;
 const ROLES = ['customer', 'support', 'admin', 'super_admin'];
 
+let ephemeralSecret = null;
+
+// Dev fallback: keep working without JWT_SECRET, but make it clear that
+// login sessions will not survive a server restart.
+function ensureJwtSecret() {
+  const configured = process.env.JWT_SECRET;
+  if (configured && configured.trim()) return configured.trim();
+  if (!ephemeralSecret) {
+    ephemeralSecret = crypto.randomBytes(32).toString('hex');
+    console.warn(
+      'Warning: JWT_SECRET is missing. Using an ephemeral random secret for this session; ' +
+      'sessions will reset on every server restart. Set JWT_SECRET in .env for stable sessions ' +
+      '(and always in production).'
+    );
+  }
+  return ephemeralSecret;
+}
+
 function secretKey() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error('JWT_SECRET is missing. Copy .env.example to .env and set it.');
-  return secret;
+  return ensureJwtSecret();
 }
 
 function cookieOptions() {
@@ -122,6 +139,7 @@ const requireAdmin = requireRole('super_admin', 'admin');
 module.exports = {
   COOKIE_NAME,
   ROLES,
+  ensureJwtSecret,
   hashPassword,
   verifyPassword,
   signToken,

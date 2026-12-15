@@ -321,29 +321,36 @@ async function seed() {
     }
 
     // Admin accounts are created here only; there is no public admin signup.
-    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    const adminPassword = process.env.ADMIN_PASSWORD || '';
-    if (adminEmail && adminPassword) {
-      const existing = await User.findOne({ email: adminEmail });
-      if (!existing) {
-        await User.create({
-          name: process.env.ADMIN_NAME || 'PrimeFit Admin',
-          email: adminEmail,
-          passwordHash: await hashPassword(adminPassword),
-          role: 'super_admin',
-          isActive: true
-        });
-        console.log('Super admin created:', adminEmail);
-      } else if (existing.role !== 'super_admin') {
-        // Bootstrap seed account is the top role. Do not overwrite its password silently.
-        existing.role = 'super_admin';
-        await existing.save();
-        console.log('Existing account promoted to super_admin:', adminEmail, '(password unchanged)');
-      } else {
-        console.log('Admin already exists:', adminEmail);
-      }
+    // Without env overrides, seed the local development default super_admin.
+    const DEV_ADMIN_EMAIL = 'admin@primefit.com';
+    const DEV_ADMIN_PASSWORD = 'PrimeFitAdmin!2026';
+    const envAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const envAdminPassword = process.env.ADMIN_PASSWORD || '';
+    const adminEmail = envAdminEmail || DEV_ADMIN_EMAIL;
+    const adminPassword = envAdminPassword || DEV_ADMIN_PASSWORD;
+    if (!envAdminEmail || !envAdminPassword) {
+      console.warn(
+        'Admin dev defaults in use: ' + DEV_ADMIN_EMAIL + ' / ' + DEV_ADMIN_PASSWORD +
+        '. Change ADMIN_EMAIL and ADMIN_PASSWORD in .env before production.'
+      );
+    }
+    const existing = await User.findOne({ email: adminEmail });
+    if (!existing) {
+      await User.create({
+        name: process.env.ADMIN_NAME || 'PrimeFit Admin',
+        email: adminEmail,
+        passwordHash: await hashPassword(adminPassword),
+        role: 'super_admin',
+        isActive: true
+      });
+      console.log('Super admin created:', adminEmail);
+    } else if (existing.role !== 'super_admin') {
+      // Bootstrap seed account is the top role. Do not overwrite its password silently.
+      existing.role = 'super_admin';
+      await existing.save();
+      console.log('Existing account promoted to super_admin:', adminEmail, '(password unchanged)');
     } else {
-      console.log('No admin created: set ADMIN_EMAIL and ADMIN_PASSWORD in .env to seed one.');
+      console.log('Admin already exists:', adminEmail, '(password unchanged)');
     }
 
     console.log('Products:', await Product.countDocuments());
