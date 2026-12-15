@@ -28,9 +28,9 @@ login and a seeded admin role.
 backend/
   auth.js              auth helpers and middleware (requireAuth, requireRole, requireAdmin, optionalAuth)
   data.js              seed categories and products
-  seed.js              seeds categories, products, and the super_admin account
+  seed.js              seeds categories, products, the super_admin account, and optional demo data
   server.js            Express app and API routes
-  models/              Category, Order, Product, User
+  models/              Category, DemoMeta, Order, Product, User
   routes/auth.js       /api/auth routes
   routes/admin.js      /api/admin routes (dashboard stats and users & roles)
 frontend/
@@ -105,6 +105,7 @@ The seed script is idempotent: running it again does not duplicate products or c
 | `ADMIN_NAME` | No | Display name for the seeded admin account (default `PrimeFit Admin`). |
 | `ADMIN_EMAIL` | No | Email for the seeded admin account. Admin seeding is skipped when empty. |
 | `ADMIN_PASSWORD` | No | Password for the seeded admin account. Choose a strong value in your local `.env`; never commit it. |
+| `SEED_DEMO` | No | `true` seeds optional demo users, orders, and low-stock examples; `clean` removes tagged demo data and restores the demo stock adjustment. Leave unset for normal seeding. |
 
 `.env` is gitignored; `.env.example` contains placeholders only.
 
@@ -119,6 +120,70 @@ The seed script is idempotent: running it again does not duplicate products or c
   Signup always creates a `customer`. Disabled accounts (`isActive: false`) are signed out
   on their next request.
 - After logging in, staff accounts are redirected to `admin.html`.
+
+## Optional Demo Data
+
+Normal `npm run seed` behavior is unchanged: without `SEED_DEMO=true` it only seeds categories,
+products, and the bootstrap admin, and it does **not** delete any existing demo data.
+
+To make the admin dashboard look active in demos, run the seed from `backend/` with the flag:
+
+```bash
+SEED_DEMO=true npm run seed
+```
+
+This adds:
+
+- 8 fake Egyptian customer accounts plus 1 demo `support` account and 1 demo `admin` account.
+- 40 historical orders spread over the last 30 days with a realistic mix of statuses (mostly
+  `delivered`, some `confirmed`/`shipped`/`pending`, a few `cancelled`), real catalog items and
+  prices, Egyptian cities and phone numbers, Cash on Delivery, and 28 customer-linked orders plus
+  12 guest orders.
+- Low-stock examples: existing products are lowered to `<= 5` stock (on a fresh seed:
+  Home Training Set `8 -> 4`, Everyday Gym Bag `16 -> 3`, Hex Dumbbell Pair `9 -> 2`).
+  No fake products are created.
+
+Historical demo orders are inserted directly and **do not decrement current stock**. Only the
+low-stock adjustment changes stock: its original stock and delta are recorded in the `DemoMeta`
+collection (`demometas`) so cleanup can reverse just that adjustment while preserving any real
+stock changes made in the meantime.
+
+### Demo Accounts (demo only)
+
+**These credentials are for local demos only. Never enable demo data in production.** All demo
+accounts use the reserved email domain `@demo.primefit.local` and share the password
+**`DemoPass!2026`**.
+
+| Role | Name | Email | Password |
+| --- | --- | --- | --- |
+| `support` | Demo Support | `support@demo.primefit.local` | `DemoPass!2026` |
+| `admin` | Demo Admin | `admin@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Ahmed Hassan | `ahmed.hassan@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Mona Ibrahim | `mona.ibrahim@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Omar Mahmoud | `omar.mahmoud@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Sara Adel | `sara.adel@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Karim Mostafa | `karim.mostafa@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Nourhan Samir | `nourhan.samir@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Youssef Tarek | `youssef.tarek@demo.primefit.local` | `DemoPass!2026` |
+| `customer` | Layla Fathy | `layla.fathy@demo.primefit.local` | `DemoPass!2026` |
+
+The demo `support` account still sees only the orders-focused dashboard with no revenue figures.
+
+### Re-running and Cleaning Demo Data
+
+Re-running `SEED_DEMO=true npm run seed` is idempotent: demo users are only created when missing,
+demo orders are upserted by their `demoKey` (tagged with `demo: true`), and low-stock adjustments
+are applied only once, so counts stay unchanged and status edits are preserved.
+
+To remove only tagged demo records and restore the demo stock adjustment:
+
+```bash
+SEED_DEMO=clean npm run seed
+```
+
+Cleanup deletes users whose email ends with `@demo.primefit.local` and orders tagged with
+`demo: true`/`demoKey`, removes the `DemoMeta` marker, and increments back the recorded low-stock
+deltas. Real users, real orders, and products are left untouched.
 
 ## API Routes
 

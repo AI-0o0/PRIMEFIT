@@ -20,7 +20,10 @@ const orderSchema = new mongoose.Schema({
     type: String,
     enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
     default: 'pending'
-  }
+  },
+  // Set only on optional demo-seed orders (SEED_DEMO=true); real orders leave these unset.
+  demo: { type: Boolean },
+  demoKey: { type: String }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Order', orderSchema);
