@@ -775,6 +775,21 @@
   }
 }
 
+/* Settings */
+#settings-form input[readonly] {
+  background: var(--subtle-surface);
+  color: var(--muted-text);
+  cursor: default;
+}
+
+#settings-status[data-state="error"] {
+  color: var(--error-text);
+}
+
+#settings-status[data-state="success"] {
+  color: var(--text);
+}
+
 /* Users & Roles */
 .admin-view-note {
   margin-bottom: 14px;

@@ -3,6 +3,7 @@ const Category = require('./models/Category');
 const Product = require('./models/Product');
 const Order = require('./models/Order');
 const User = require('./models/User');
+const Settings = require('./models/Settings');
 const DemoMeta = require('./models/DemoMeta');
 const { hashPassword } = require('./auth');
 const data = require('./data');
@@ -310,6 +311,13 @@ async function seed() {
     }
     if (await Product.countDocuments() === 0) {
       await Product.insertMany(data.products);
+    }
+    // Store settings are created once; later seed runs keep admin-edited values.
+    if (await Settings.countDocuments() === 0) {
+      await Settings.create({ ...data.settings });
+      console.log('Store settings created from landing defaults.');
+    } else {
+      console.log('Store settings already exist (left unchanged).');
     }
 
     // Admin accounts are created here only; there is no public admin signup.

@@ -17,9 +17,9 @@
   <script src="api.js" defer></script>
   <script src="auth.js" defer></script>
   <script src="admin-shell.js" defer></script>
-  <script src="admin-placeholder.js" defer></script>
+  <script src="admin-settings.js" defer></script>
 </head>
-<body class="admin-body" data-admin-page="settings" data-admin-title="Settings">
+<body class="admin-body" data-admin-page="settings">
   <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
   <div class="admin-app" id="admin-app" hidden>
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
@@ -30,17 +30,33 @@
           <div>
             <p class="eyebrow">Preferences</p>
             <h2>Settings</h2>
-            <p>Store settings will be available here in a future update.</p>
+            <p>Manage the store contact information shown on the landing page.</p>
           </div>
         </div>
-        <section class="admin-panel">
+
+        <p class="store-status" id="settings-status" role="status"></p>
+
+        <section class="admin-panel" aria-labelledby="settings-form-title">
           <div class="admin-panel-head">
             <div>
-              <h2>Coming soon</h2>
-              <p class="admin-panel-sub">This section is a placeholder for now.</p>
+              <h2 id="settings-form-title">Store contact information</h2>
+              <p class="admin-panel-sub">These details appear in the landing page contact area.</p>
             </div>
           </div>
-          <p class="admin-empty">No settings can be changed yet.</p>
+
+          <p class="admin-empty admin-view-note" id="settings-view-note" hidden>Only a super admin can edit store settings. You can still view the current contact information here.</p>
+
+          <form id="settings-form">
+            <div class="checkout-fields">
+              <label class="store-field">Store name<input name="storeName" required maxlength="80" autocomplete="organization"></label>
+              <label class="store-field">Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+              <label class="store-field">Phone<input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+              <label class="store-field">Address<input name="address" required maxlength="200" autocomplete="street-address"></label>
+            </div>
+            <div class="admin-inline-actions">
+              <button class="store-button store-primary" id="settings-save" type="submit">Save changes</button>
+            </div>
+          </form>
         </section>
       </main>
     </div>

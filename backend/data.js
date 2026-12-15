@@ -104,4 +104,12 @@ const products = [
   }
 ];
 
-module.exports = { categories, products };
+// Defaults match the contact information hardcoded on the landing page.
+const settings = {
+  storeName: 'PrimeFit',
+  email: 'info@primefit.com',
+  phone: '570 055777',
+  address: 'Alexandria, Egypt'
+};
+
+module.exports = { categories, products, settings };

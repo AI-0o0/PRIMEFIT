@@ -5,9 +5,11 @@ const cookieParser = require('cookie-parser');
 const Product = require('./models/Product');
 const Category = require('./models/Category');
 const Order = require('./models/Order');
+const Settings = require('./models/Settings');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const { optionalAuth, requireRole } = require('./auth');
+const data = require('./data');
 
 const app = express();
 const uri = process.env.MONGO_URI;
@@ -28,6 +30,56 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 
+
+const SETTINGS_ID = 'store';
+const SETTINGS_FIELDS = ['storeName', 'email', 'phone', 'address'];
+const SETTINGS_LIMITS = { storeName: 80, email: 254, phone: 30, address: 200 };
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateSettingsPayload(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: 'Settings data is required.' };
+  }
+  const keys = Object.keys(body);
+  if (!keys.length) return { error: 'Settings data is required.' };
+  const unknown = keys.filter(function (key) { return !SETTINGS_FIELDS.includes(key); });
+  if (unknown.length) {
+    return { error: 'Unknown setting: ' + unknown.join(', ') + '.' };
+  }
+  const updates = {};
+  for (const field of SETTINGS_FIELDS) {
+    if (!Object.prototype.hasOwnProperty.call(body, field)) continue;
+    const value = body[field];
+    if (typeof value !== 'string') return { error: field + ' must be text.' };
+    const trimmed = value.trim();
+    if (!trimmed) return { error: field + ' is required.' };
+    if (trimmed.length > SETTINGS_LIMITS[field]) {
+      return { error: field + ' must be ' + SETTINGS_LIMITS[field] + ' characters or fewer.' };
+    }
+    if (field === 'email' && !EMAIL_PATTERN.test(trimmed)) {
+      return { error: 'Enter a valid email address.' };
+    }
+    updates[field] = trimmed;
+  }
+  return { updates };
+}
+
+app.get('/api/settings', async function (req, res) {
+  const settings = await Settings.findById(SETTINGS_ID);
+  res.json(settings || data.settings);
+});
+
+// Only the super admin can change store contact settings.
+app.put('/api/settings', requireRole('super_admin'), async function (req, res) {
+  const result = validateSettingsPayload(req.body);
+  if (result.error) return res.status(400).json({ error: result.error });
+  const settings = await Settings.findByIdAndUpdate(
+    SETTINGS_ID,
+    { $set: result.updates },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+  );
+  res.json(settings);
+});
 
 app.get('/api/categories', async function (req, res) {
   res.json(await Category.find().sort({ position: 1 }));

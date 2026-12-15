@@ -21,7 +21,7 @@ const ADMIN_NAV_ITEMS = [
   { id: "products", label: "Products", href: "admin-products.html", roles: ["super_admin", "admin"] },
   { id: "orders", label: "Orders", href: "admin-orders.html", roles: ["super_admin", "admin", "support"] },
   { id: "users", label: "Users", href: "admin-users.html", roles: ["super_admin", "admin"] },
-  { id: "settings", label: "Settings", href: "admin-settings.html", roles: ["super_admin", "admin", "support"] }
+  { id: "settings", label: "Settings", href: "admin-settings.html", roles: ["super_admin", "admin"] }
 ];
 
 function adminNavIcon(name) {
