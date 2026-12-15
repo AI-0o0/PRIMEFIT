@@ -2,6 +2,17 @@
 // The auth cookie is httpOnly; the browser sends it automatically.
 
 const ADMIN_PAGE = "admin.html";
+const STAFF_ROLES = ["support", "admin", "super_admin"];
+
+function isStaffRole(role) {
+  return STAFF_ROLES.includes(role);
+}
+
+function isAdminPage() {
+  const page = location.pathname.split("/").pop() || "";
+  return page.startsWith("admin") ||
+    Boolean(document.body && document.body.classList.contains("admin-body"));
+}
 
 // Allow only same-origin relative paths in the ?next= parameter.
 function safeNextPath(value) {
@@ -51,7 +62,7 @@ async function refreshAuthNav(user) {
       name.className = "store-user-name";
       name.textContent = current.name;
       container.append(name);
-      if (current.role === "admin") {
+      if (isStaffRole(current.role)) {
         const admin = document.createElement("a");
         admin.href = ADMIN_PAGE;
         admin.textContent = "Admin";
@@ -82,7 +93,7 @@ async function logout() {
   } catch (error) {
     // Reload anyway: the page will show the real auth state.
   }
-  if (location.pathname.endsWith("/" + ADMIN_PAGE)) {
+  if (isAdminPage()) {
     location.replace("index.html");
   } else {
     location.reload();
@@ -96,7 +107,7 @@ async function requireAdminPage() {
     location.replace("login.html?next=" + encodeURIComponent(page));
     return null;
   }
-  if (user.role !== "admin") {
+  if (!isStaffRole(user.role)) {
     location.replace("index.html");
     return null;
   }
@@ -106,7 +117,7 @@ async function requireAdminPage() {
 async function redirectIfLoggedIn() {
   const user = await getCurrentUser();
   if (!user) return null;
-  if (user.role === "admin") {
+  if (isStaffRole(user.role)) {
     location.replace(ADMIN_PAGE);
   } else {
     location.replace(currentNextParam() || "index.html");

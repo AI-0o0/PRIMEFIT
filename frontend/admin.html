@@ -4,40 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Admin | PrimeFit</title>
+  <title>Dashboard | PrimeFit Admin</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("primefit-admin-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.classList.add(saved);
+    } catch (error) {}
+  </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="admin.css">
   <script src="api.js" defer></script>
   <script src="auth.js" defer></script>
+  <script src="admin-shell.js" defer></script>
   <script src="admin.js" defer></script>
 </head>
-<body class="store-page">
-  <header class="store-header">
-    <div class="store-wrap store-header-inner">
-      <a class="wordmark store-wordmark" href="index.html">PRIMEFIT</a>
-      <nav class="store-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="products.html">Products</a>
-        <span class="store-auth" data-auth-nav></span>
-      </nav>
-    </div>
-  </header>
+<body class="admin-body" data-admin-page="dashboard">
+  <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
 
-  <main class="store-wrap store-main">
-    <p class="store-status" id="admin-status" role="status"></p>
-    <section class="store-panel admin-card" id="admin-panel" hidden aria-labelledby="admin-title">
-      <p class="eyebrow">Admin</p>
-      <h1 id="admin-title">Welcome, <span id="admin-name"></span></h1>
-      <p class="store-muted">The admin dashboard is coming soon.</p>
-      <button class="store-button" id="admin-logout" type="button">Logout</button>
-    </section>
-  </main>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
 
-  <footer class="store-footer">
-    <div class="store-wrap store-footer-inner">
-      <p>© 2026 PrimeFit</p>
-      <a href="index.html#contact">Contact us</a>
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+
+      <main class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2>Dashboard</h2>
+            <p id="dashboard-intro">A quick snapshot of store performance, orders and stock.</p>
+          </div>
+          <div class="admin-page-actions">
+            <button class="store-button" id="dashboard-refresh" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <p class="store-status" id="dashboard-status" role="status"></p>
+
+        <section class="admin-kpis" id="kpi-grid" aria-label="Key figures"></section>
+
+        <div class="admin-grid-2" id="dashboard-chart-grid">
+          <article class="admin-panel">
+            <div class="admin-panel-head">
+              <div>
+                <h2 id="chart-title">Revenue — last 30 days</h2>
+                <p class="admin-panel-sub" id="chart-subtitle">Daily revenue excluding cancelled orders.</p>
+              </div>
+            </div>
+            <div class="admin-chart" id="stats-chart"></div>
+          </article>
+
+          <article class="admin-panel" id="low-stock-panel">
+            <div class="admin-panel-head">
+              <div>
+                <h2>Low stock alerts</h2>
+                <p class="admin-panel-sub" id="low-stock-subtitle">Products with 5 or fewer units left.</p>
+              </div>
+            </div>
+            <div id="low-stock-list"></div>
+          </article>
+        </div>
+
+        <article class="admin-panel">
+          <div class="admin-panel-head">
+            <div>
+              <h2>Recent orders</h2>
+              <p class="admin-panel-sub">Latest orders across the store.</p>
+            </div>
+          </div>
+          <div class="admin-table-wrap" id="recent-orders"></div>
+        </article>
+      </main>
     </div>
-  </footer>
+  </div>
 </body>
 </html>

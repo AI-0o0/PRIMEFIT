@@ -6,6 +6,7 @@ const Product = require('./models/Product');
 const Category = require('./models/Category');
 const Order = require('./models/Order');
 const authRoutes = require('./routes/auth');
+const adminRoutes = require('./routes/admin');
 const { optionalAuth } = require('./auth');
 
 const app = express();
@@ -25,6 +26,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 
 
 app.get('/api/categories', async function (req, res) {

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Products | PrimeFit Admin</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("primefit-admin-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.classList.add(saved);
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="admin-shell.js" defer></script>
+  <script src="admin-placeholder.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="products" data-admin-title="Products">
+  <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+      <main class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2>Manage Products</h2>
+            <p>Product management is being wired into the admin area in the next step.</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

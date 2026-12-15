@@ -27,7 +27,7 @@ loginForm.addEventListener("submit", async event => {
   try {
     const result = await request("/api/auth/login", "POST", { email, password });
     const user = result.user;
-    if (user.role === "admin") {
+    if (isStaffRole(user.role)) {
       location.replace(ADMIN_PAGE);
     } else {
       location.replace(nextTarget || "index.html");

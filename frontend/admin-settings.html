@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Settings | PrimeFit Admin</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("primefit-admin-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.classList.add(saved);
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="admin-shell.js" defer></script>
+  <script src="admin-placeholder.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="settings" data-admin-title="Settings">
+  <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+      <main class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Preferences</p>
+            <h2>Settings</h2>
+            <p>Store settings will be available here in a future update.</p>
+          </div>
+        </div>
+        <section class="admin-panel">
+          <div class="admin-panel-head">
+            <div>
+              <h2>Coming soon</h2>
+              <p class="admin-panel-sub">This section is a placeholder for now.</p>
+            </div>
+          </div>
+          <p class="admin-empty">No settings can be changed yet.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
