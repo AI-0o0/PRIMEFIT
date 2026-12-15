@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+const ROLES = ['customer', 'support', 'admin', 'super_admin'];
+
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
   email: {
@@ -11,7 +13,10 @@ const userSchema = new mongoose.Schema({
     match: /^\S+@\S+\.\S+$/
   },
   passwordHash: { type: String, required: true, select: false },
-  role: { type: String, enum: ['customer', 'admin'], default: 'customer', required: true }
+  role: { type: String, enum: ROLES, default: 'customer', required: true },
+  isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 
-module.exports = mongoose.model('User', userSchema);
+const User = mongoose.model('User', userSchema);
+User.ROLES = ROLES;
+module.exports = User;

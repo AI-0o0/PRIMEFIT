@@ -6,6 +6,7 @@ const User = require('./models/User');
 const COOKIE_NAME = 'primefit_token';
 const TOKEN_DAYS = 7;
 const BCRYPT_ROUNDS = 12;
+const ROLES = ['customer', 'support', 'admin', 'super_admin'];
 
 function secretKey() {
   const secret = process.env.JWT_SECRET;
@@ -52,7 +53,8 @@ function publicUser(user) {
     id: String(user._id),
     name: user.name,
     email: user.email,
-    role: user.role
+    role: user.role,
+    isActive: user.isActive !== false
   };
 }
 
@@ -69,7 +71,10 @@ async function userFromRequest(req) {
   if (!payload || !payload.sub || !mongoose.isObjectIdOrHexString(payload.sub)) {
     return null;
   }
-  return User.findById(payload.sub);
+  const user = await User.findById(payload.sub);
+  // Disabled accounts lose access immediately, including existing cookies.
+  if (!user || user.isActive === false) return null;
+  return user;
 }
 
 async function optionalAuth(req, res, next) {
@@ -81,21 +86,41 @@ async function optionalAuth(req, res, next) {
   next();
 }
 
+// Make requireAuth / requireRole usable even without optionalAuth running first.
+async function loadUser(req) {
+  if (req.user === undefined) {
+    try {
+      req.user = await userFromRequest(req);
+    } catch (error) {
+      req.user = null;
+    }
+  }
+  return req.user;
+}
+
 async function requireAuth(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'Please log in.' });
+  const user = await loadUser(req);
+  if (!user) return res.status(401).json({ error: 'Please log in.' });
   next();
 }
 
-async function requireAdmin(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'Please log in.' });
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Admin access required.' });
-  }
-  next();
+function requireRole(...roles) {
+  return async function (req, res, next) {
+    const user = await loadUser(req);
+    if (!user) return res.status(401).json({ error: 'Please log in.' });
+    if (!roles.includes(user.role)) {
+      return res.status(403).json({ error: 'You do not have permission to do that.' });
+    }
+    next();
+  };
 }
+
+// Staff access (both admin tiers). Kept for the product/order route comments.
+const requireAdmin = requireRole('super_admin', 'admin');
 
 module.exports = {
   COOKIE_NAME,
+  ROLES,
   hashPassword,
   verifyPassword,
   signToken,
@@ -104,5 +129,6 @@ module.exports = {
   publicUser,
   optionalAuth,
   requireAuth,
+  requireRole,
   requireAdmin
 };

@@ -32,14 +32,15 @@ async function seed() {
           name: process.env.ADMIN_NAME || 'PrimeFit Admin',
           email: adminEmail,
           passwordHash: await hashPassword(adminPassword),
-          role: 'admin'
+          role: 'super_admin',
+          isActive: true
         });
-        console.log('Admin created:', adminEmail);
-      } else if (existing.role !== 'admin') {
-        // Do not overwrite an existing password silently.
-        existing.role = 'admin';
+        console.log('Super admin created:', adminEmail);
+      } else if (existing.role !== 'super_admin') {
+        // Bootstrap seed account is the top role. Do not overwrite its password silently.
+        existing.role = 'super_admin';
         await existing.save();
-        console.log('Existing account promoted to admin:', adminEmail, '(password unchanged)');
+        console.log('Existing account promoted to super_admin:', adminEmail, '(password unchanged)');
       } else {
         console.log('Admin already exists:', adminEmail);
       }

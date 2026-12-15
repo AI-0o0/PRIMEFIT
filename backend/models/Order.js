@@ -15,7 +15,12 @@ const orderSchema = new mongoose.Schema({
   }],
   // Optional: guest orders leave this unset.
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  totalPrice: { type: Number, required: true }
+  totalPrice: { type: Number, required: true },
+  status: {
+    type: String,
+    enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
+    default: 'pending'
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Order', orderSchema);

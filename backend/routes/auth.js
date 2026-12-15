@@ -77,6 +77,9 @@ router.post('/login', authLimiter, async function (req, res) {
   if (!user || !await verifyPassword(password, user.passwordHash)) {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
+  if (user.isActive === false) {
+    return res.status(403).json({ error: 'This account has been disabled.' });
+  }
 
   setAuthCookie(res, signToken(user));
   res.json({ user: publicUser(user) });
