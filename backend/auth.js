@@ -108,7 +108,8 @@ function requireRole(...roles) {
   return async function (req, res, next) {
     const user = await loadUser(req);
     if (!user) return res.status(401).json({ error: 'Please log in.' });
-    if (!roles.includes(user.role)) {
+    // The super admin always passes every role check.
+    if (user.role !== 'super_admin' && !roles.includes(user.role)) {
       return res.status(403).json({ error: 'You do not have permission to do that.' });
     }
     next();
