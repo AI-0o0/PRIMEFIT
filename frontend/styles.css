@@ -107,10 +107,6 @@ html.dark {
   --about-text: #f5f5f5;
   --service-text: #ececec;
   --experience-text: #fff;
-  --hero-image: url("assets/hero-dark.png");
-  --hero-overlay: url("assets/hero-dark-gradient.png");
-  --hero-image-height: 785px;
-  --hero-image-top: 0px;
   --faq-answer: #b6b6b6;
   --arrow-filter: none;
   --review-background: rgb(255 255 255 / 24%);
@@ -121,6 +117,42 @@ html.dark {
   --city: #fff;
   --location-link: rgb(255 255 255 / 56%);
   --contact-background: rgb(255 255 255 / 10%);
+}
+
+/* Follow the operating system light/dark setting automatically.
+   These values must stay the same as the html.dark block above.
+   Adding class="light" or class="dark" to <html> overrides the system.
+   The hero image is shared by both themes, so its values stay in :root. */
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    --scheme: dark;
+    --page: var(--brand-dark);
+    --text: var(--white);
+    --muted-text: var(--faq-answer);
+    --surface: var(--subtle-surface);
+    --border: var(--review-background);
+    --subtle-surface: rgb(255 255 255 / 9%);
+    --button-background: var(--white);
+    --button-text: #000;
+
+    --about-text: #f5f5f5;
+    --service-text: #ececec;
+    --experience-text: #fff;
+    --faq-answer: #b6b6b6;
+    --arrow-filter: none;
+    --review-background: rgb(255 255 255 / 24%);
+    --review-icon-background: #fff;
+    --review-icon-border: #eaeaea;
+    --stephen-border: #f0f0f0;
+    --review-dot: rgb(255 255 255 / 21%);
+    --city: #fff;
+    --location-link: rgb(255 255 255 / 56%);
+    --contact-background: rgb(255 255 255 / 10%);
+  }
+}
+
+html {
+  color-scheme: var(--scheme);
 }
 
 * {
