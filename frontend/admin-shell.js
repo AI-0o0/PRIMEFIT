@@ -185,9 +185,14 @@ function buildAdminTopbar(user, title) {
   setupAdminThemeToggle();
 }
 
-async function initAdminShell(active, title) {
+async function initAdminShell(active, title, options) {
   const user = await requireAdminPage();
   if (!user) return null;
+  const allowedRoles = options && options.roles;
+  if (Array.isArray(allowedRoles) && user.role !== "super_admin" && !allowedRoles.includes(user.role)) {
+    location.replace(ADMIN_PAGE);
+    return null;
+  }
   document.title = title + " | PrimeFit Admin";
   buildAdminSidebar(user, active);
   buildAdminTopbar(user, title);

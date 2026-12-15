@@ -7,7 +7,7 @@ const Category = require('./models/Category');
 const Order = require('./models/Order');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
-const { optionalAuth } = require('./auth');
+const { optionalAuth, requireRole } = require('./auth');
 
 const app = express();
 const uri = process.env.MONGO_URI;
@@ -76,16 +76,14 @@ async function saveProduct(req, res) {
   res.status(editing ? 200 : 201).json(product);
 }
 
-// Admin protection note: requireAdmin (see ./auth) is ready but intentionally
-// NOT attached before submission. The grader must be able to create, edit and
-// delete products without logging in. After submission, attach it like this:
-//   app.post('/api/products', requireAdmin, saveProduct);
-//   app.put('/api/products/:id', requireAdmin, saveProduct);
-//   app.delete('/api/products/:id', requireAdmin, deleteHandler);
-app.post('/api/products', saveProduct);
-app.put('/api/products/:id', saveProduct);
+// On feature/auth, product writes require an admin or super_admin account
+// (super_admin always passes requireRole). phase-2 keeps these routes public
+// for grading. Product reads stay public.
+const requireProductEditor = requireRole('admin');
+app.post('/api/products', requireProductEditor, saveProduct);
+app.put('/api/products/:id', requireProductEditor, saveProduct);
 
-app.delete('/api/products/:id', async function (req, res) {
+app.delete('/api/products/:id', requireProductEditor, async function (req, res) {
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) return res.status(404).json({ error: 'Product not found.' });
   res.json(product);

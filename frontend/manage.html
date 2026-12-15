@@ -3,54 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shop PrimeFit supplements, training equipment, apparel, and accessories.">
-  <title>Manage products | PrimeFit</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="store.css">
-  <script src="api.js" defer></script>
-  <script src="store.js" defer></script>
-  <script src="manage.js" defer></script>
+  <meta name="robots" content="noindex">
+  <title>Product management moved | PrimeFit</title>
+  <meta http-equiv="refresh" content="0; url=admin-products.html">
+  <script>location.replace("admin-products.html");</script>
 </head>
-<body class="store-page">
-  <header class="store-header">
-    <div class="store-wrap store-header-inner">
-      <a class="wordmark store-wordmark" href="index.html">PRIMEFIT</a>
-      <nav class="store-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="products.html">Products</a>
-        <a href="cart.html" class="store-cart-link">Cart <span class="cart-count" data-cart-count>0</span></a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="store-wrap store-main">
-    <div class="store-heading"><h1>Manage products</h1></div>
-    <form id="product-form" class="store-panel">
-      <div class="checkout-fields">
-        <label class="store-field">Product name<input name="name" required></label>
-        <label class="store-field">Category<select name="category" required></select></label>
-        <label class="store-field">Price (EGP)<input name="price" type="number" min="1" required></label>
-        <label class="store-field">Stock<input name="stock" type="number" min="0" required></label>
-        <label class="store-field full-field">Description<input name="description" required></label>
-        <label class="store-field full-field">Image path or URL<input name="image" placeholder="Use the category image or enter a URL" required></label>
-      </div>
-      <button class="store-button store-primary" type="submit">Add product</button>
-      <button class="store-button" id="cancel" type="button" hidden>Cancel</button>
-    </form>
-    <p class="store-status" role="status"></p>
-    <div class="store-panel product-table">
-      <table aria-label="Products">
-        <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </main>
-
-  <footer class="store-footer">
-    <div class="store-wrap store-footer-inner">
-      <p>© 2026 PrimeFit</p>
-      <a href="index.html#contact">Contact us</a>
-    </div>
-  </footer>
+<body>
+  <p>Product management has moved to the admin area. <a href="admin-products.html">Open admin products</a>.</p>
 </body>
 </html>

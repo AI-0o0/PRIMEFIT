@@ -26,12 +26,13 @@ login and a seeded admin role.
 
 ```
 backend/
-  auth.js              auth helpers and middleware (requireAuth, requireAdmin, optionalAuth)
+  auth.js              auth helpers and middleware (requireAuth, requireRole, requireAdmin, optionalAuth)
   data.js              seed categories and products
-  seed.js              seeds categories, products, and the admin account
+  seed.js              seeds categories, products, and the super_admin account
   server.js            Express app and API routes
   models/              Category, Order, Product, User
   routes/auth.js       /api/auth routes
+  routes/admin.js      /api/admin routes (dashboard stats)
 frontend/
   index.html           landing page
   products.html        catalog
@@ -40,11 +41,19 @@ frontend/
   checkout.html        checkout (guest or logged in)
   login.html           login page
   signup.html          customer signup page
-  admin.html           temporary admin placeholder
-  manage.html          public product management page (as required before submission)
+  admin.html           admin dashboard
+  admin-products.html  admin product management
+  admin-orders.html    admin orders (placeholder until wired in a later step)
+  admin-users.html     admin users and roles (placeholder until wired in a later step)
+  admin-settings.html  admin settings placeholder
+  admin.js             dashboard logic
+  admin-products.js    product CRUD logic
+  admin-shell.js       shared admin shell, role guard and theme toggle
+  admin.css            admin layout styles (shared palette and theme variables)
+  manage.html          redirects to admin-products.html (staff only)
   api.js               shared fetch wrapper
   auth.js              shared auth helpers for the store pages
-  store.css            store, auth, and admin styles
+  store.css            store and auth styles
   styles.css           landing styles and theme variables
 screenshots/           light/dark screenshots of the pages
 ```
@@ -102,10 +111,12 @@ The seed script is idempotent: running it again does not duplicate products or c
 - There is **no public admin signup**. Customer signup always creates the `customer` role.
 - The admin account is created by `npm run seed` from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
 - Running the seed again when the admin already exists does not overwrite the password.
-  If an existing account with the admin email has another role, it is promoted to `admin`
+  If an existing account with the admin email has another role, it is promoted to `super_admin`
   and its password is left unchanged.
-- After logging in, an admin is redirected to `admin.html`, which is currently a temporary
-  placeholder showing the admin name and a logout button.
+- Staff roles are `support`, `admin`, and `super_admin` (which passes every role check).
+  Signup always creates a `customer`. Disabled accounts (`isActive: false`) are signed out
+  on their next request.
+- After logging in, staff accounts are redirected to `admin.html`.
 
 ## API Routes
 
@@ -127,13 +138,21 @@ Login and signup are rate limited to 20 attempts per 15 minutes per IP.
 | `GET` | `/api/categories` | Public | Lists categories ordered by position. |
 | `GET` | `/api/products` | Public | Lists products; optional `?category=` filter. |
 | `GET` | `/api/products/:id` | Public | Returns one product; invalid id returns `400`, missing product `404`. |
-| `POST` | `/api/products` | Public (for now) | Creates a product. |
-| `PUT` | `/api/products/:id` | Public (for now) | Updates a product. |
-| `DELETE` | `/api/products/:id` | Public (for now) | Deletes a product. |
+| `POST` | `/api/products` | Admin / super_admin | Creates a product. |
+| `PUT` | `/api/products/:id` | Admin / super_admin | Updates a product. |
+| `DELETE` | `/api/products/:id` | Admin / super_admin | Deletes a product. |
 
-Product write routes stay public before project submission so the grader can test them
-without logging in. `requireAdmin` middleware is implemented in `backend/auth.js` and marked
-with comments in `backend/server.js` so it can be attached after submission.
+Product reads stay public. Product writes require `requireRole('admin')`: guests get `401`,
+customers and support get `403`, and admin/super_admin succeed. The public `manage.html`
+page redirects to `admin-products.html`; product management lives inside the admin shell at
+`admin-products.html` (staff only). The `phase-2` branch keeps the old public manage page for
+grading.
+
+### Admin
+
+All admin routes require a staff account. `GET /api/admin/stats` uses
+`requireRole('admin', 'support')` and returns an orders-only payload for support
+(no revenue figures) and the full dashboard payload for admin/super_admin.
 
 ### Orders
 
@@ -146,7 +165,7 @@ with comments in `backend/server.js` so it can be attached after submission.
 
 - Guests can browse products, manage the cart, and place orders without logging in.
 - The store header shows Login / Sign up when logged out and the user name plus Logout when
-  logged in. An Admin link appears only for admin accounts.
+  logged in. An Admin link appears only for staff accounts.
 - On checkout, logged-in users have their name and email prefilled (still editable); guests
   see a non-blocking "Have an account? Log in" link.
 - The landing page (`index.html`) is unchanged and does not include auth navigation.

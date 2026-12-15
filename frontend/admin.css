@@ -589,10 +589,32 @@
   border-color: var(--gold);
 }
 
+.admin-button-danger {
+  color: var(--error-text);
+}
+
+.admin-button-danger:hover {
+  border-color: var(--error-text);
+}
+
 .admin-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.admin-product-thumb {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--brand-dark);
+  object-fit: cover;
+}
+
+#product-form .store-field input,
+#product-form .store-field select {
+  background: var(--page);
 }
 
 @media (max-width: 1050px) {
