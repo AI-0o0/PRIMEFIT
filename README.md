@@ -12,8 +12,8 @@ login and a seeded admin role.
 - REST API built with Express and Mongoose (MongoDB).
 - Guest browsing, cart, and checkout work with no account required.
 - Optional customer signup/login using an httpOnly cookie session.
-- Admin account created only from environment variables through the seed script.
-- Light and dark themes follow the operating system setting automatically.
+- Bootstrap `super_admin` account created from environment variables through the seed script; super admins can add `admin` and `support` accounts in Users & Roles.
+- Light and dark themes follow the operating system setting on store pages; the admin shell also has a manual light/dark toggle.
 
 ## Tech Stack
 
@@ -32,7 +32,7 @@ backend/
   server.js            Express app and API routes
   models/              Category, Order, Product, User
   routes/auth.js       /api/auth routes
-  routes/admin.js      /api/admin routes (dashboard stats)
+  routes/admin.js      /api/admin routes (dashboard stats and users & roles)
 frontend/
   index.html           landing page
   products.html        catalog
