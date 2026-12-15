@@ -44,11 +44,12 @@ frontend/
   admin.html           admin dashboard
   admin-products.html  admin product management
   admin-orders.html    admin orders table with status updates
-  admin-users.html     admin users and roles (placeholder until wired in a later step)
+  admin-users.html     admin users, roles and account status
   admin-settings.html  admin settings placeholder
   admin.js             dashboard logic
   admin-orders.js      orders list, expandable items and status updates
   admin-products.js    product CRUD logic
+  admin-users.js       users directory, staff creation and role/active controls
   admin-shell.js       shared admin shell, role guard and theme toggle
   admin.css            admin layout styles (shared palette and theme variables)
   manage.html          redirects to admin-products.html (staff only)
@@ -154,6 +155,19 @@ grading.
 All admin routes require a staff account. `GET /api/admin/stats` uses
 `requireRole('admin', 'support')` and returns an orders-only payload for support
 (no revenue figures) and the full dashboard payload for admin/super_admin.
+
+| Method | Route | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/admin/users` | Admin / super_admin | Lists users with `id`, `name`, `email`, `role`, `isActive`, `createdAt` and `orderCount`. Support gets `403`; `passwordHash` is never returned. |
+| `POST` | `/api/admin/users` | Super_admin | Creates an account (`name`, `email`, `password`, `role`) without changing the caller's session. Invalid role `400`, duplicate email `409`, password under 8 characters `400`. |
+| `PUT` | `/api/admin/users/:id/role` | Super_admin | Changes a user's role. Invalid role `400`, unknown user `404`; blocks changing your own role and demoting the last active `super_admin`. |
+| `PUT` | `/api/admin/users/:id/active` | Super_admin | Enables/disables an account (`isActive: true/false`). Blocks disabling yourself and the last active `super_admin`. Disabled accounts lose access immediately, including existing cookies. |
+
+Users & Roles lives at `admin-users.html` inside the admin shell: role filter tabs, a table with
+name, email, role badge, joined date, order count and active toggle, role selection per user,
+and a staff account creation form for super admins. Admin accounts see a read-only directory;
+support gets `403` on the users API and is redirected from the page. `admin-settings.html` is a
+placeholder inside the shell.
 
 ### Orders
 

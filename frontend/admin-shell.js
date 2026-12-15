@@ -20,7 +20,7 @@ const ADMIN_NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", href: "admin.html", roles: ["super_admin", "admin", "support"] },
   { id: "products", label: "Products", href: "admin-products.html", roles: ["super_admin", "admin"] },
   { id: "orders", label: "Orders", href: "admin-orders.html", roles: ["super_admin", "admin", "support"] },
-  { id: "users", label: "Users", href: "admin-users.html", roles: ["super_admin", "admin", "support"] },
+  { id: "users", label: "Users", href: "admin-users.html", roles: ["super_admin", "admin"] },
   { id: "settings", label: "Settings", href: "admin-settings.html", roles: ["super_admin", "admin", "support"] }
 ];
 
