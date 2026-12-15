@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Log in to your PrimeFit account.">
+  <title>Login | PrimeFit</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="login.js" defer></script>
+</head>
+<body class="store-page">
+  <header class="store-header">
+    <div class="store-wrap store-header-inner">
+      <a class="wordmark store-wordmark" href="index.html">PRIMEFIT</a>
+      <nav class="store-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <span class="store-auth" data-auth-nav></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="login-title">
+      <h1 id="login-title">Welcome Back</h1>
+      <p class="auth-subtitle">Login to PrimeFit</p>
+      <form class="auth-form" id="login-form" novalidate>
+        <div class="store-field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required>
+        </div>
+        <div class="store-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        </div>
+        <p class="auth-message" id="login-message" role="alert"></p>
+        <button class="store-button store-primary store-wide" type="submit">Login</button>
+      </form>
+      <div class="auth-links">
+        <a href="#" id="forgot-link">Forgot password?</a>
+        <p>Don’t have an account? <a href="signup.html" id="signup-link">Register</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-wrap store-footer-inner">
+      <p>© 2026 PrimeFit</p>
+      <a href="index.html#contact">Contact us</a>
+    </div>
+  </footer>
+</body>
+</html>
