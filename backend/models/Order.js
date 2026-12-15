@@ -13,6 +13,8 @@ const orderSchema = new mongoose.Schema({
     price: Number,
     quantity: Number
   }],
+  // Optional: guest orders leave this unset.
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   totalPrice: { type: Number, required: true }
 }, { timestamps: true });
 
