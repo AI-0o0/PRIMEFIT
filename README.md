@@ -391,12 +391,12 @@ from the links below. The admin pages are shown with the seeded admin account an
 
 ## Team
 
-Replace each TODO with the real full name, student ID, and that member's main contribution
-before final submission. No names or IDs are invented in this repository.
-
 | Full Name | Student ID | Main Contribution |
 | --- | --- | --- |
-|Abdelrahman Elsam| 2401242055 | users page + admin dashboard |
-|  | TODO: student ID | TODO: main contribution |
-| TODO: team member full name | TODO: student ID | TODO: main contribution |
-| TODO: team member full name | TODO: student ID | TODO: main contribution |
+| Abdelrahman Islam Omar Abdelhamid Qansoua | 2401242055 | Users page + admin dashboard |
+| Rizk Khamis Abdelaziz Youssef | 2401247571 | Team member |
+| Mohamed Elsayed Ali | 2401246442 | Team member |
+| Tarek Farag Abdelmobdy Sedik | 2401244904 | Team member |
+| Youssef Ramadan Abdelmajid Ali | 23011638 | Team member |
+| Youssef Mohamed Abdelfattah Youssef | 2401243617 | Team member |
+| Omar Hassan Ibrahim | 2401241409 | Team member |
