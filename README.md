@@ -359,18 +359,25 @@ request bodies, validation, and edge cases.
 
 ## Screenshots (Light / Dark)
 
-The main pages are captured in both themes in the `screenshots/` folder. Open the images directly
-from the links below:
+Every page is captured in both themes in the `screenshots/` folder. Open the images directly
+from the links below. The admin pages are shown with the seeded admin account and demo data.
 
 | Page | Light | Dark |
 | --- | --- | --- |
-| Home | [home-light.png](screenshots/home-light.png) | [home-dark.png](screenshots/home-dark.png) |
-| Products | [products-light.png](screenshots/products-light.png) | [products-dark.png](screenshots/products-dark.png) |
-| Product details | [details-light.png](screenshots/details-light.png) | [details-dark.png](screenshots/details-dark.png) |
-| Cart | [cart-light.png](screenshots/cart-light.png) | [cart-dark.png](screenshots/cart-dark.png) |
-| Checkout | [checkout-light.png](screenshots/checkout-light.png) | [checkout-dark.png](screenshots/checkout-dark.png) |
-| Customer account | [account-light.png](screenshots/account-light.png) | [account-dark.png](screenshots/account-dark.png) |
-| Manage (legacy redirect) | [manage-light.png](screenshots/manage-light.png) | [manage-dark.png](screenshots/manage-dark.png) |
+| Home (`index.html`) | [home-light.png](screenshots/home-light.png) | [home-dark.png](screenshots/home-dark.png) |
+| Products (`products.html`) | [products-light.png](screenshots/products-light.png) | [products-dark.png](screenshots/products-dark.png) |
+| Product details (`product-details.html`) | [details-light.png](screenshots/details-light.png) | [details-dark.png](screenshots/details-dark.png) |
+| Cart (`cart.html`) | [cart-light.png](screenshots/cart-light.png) | [cart-dark.png](screenshots/cart-dark.png) |
+| Checkout (`checkout.html`) | [checkout-light.png](screenshots/checkout-light.png) | [checkout-dark.png](screenshots/checkout-dark.png) |
+| Login (`login.html`) | [login-light.png](screenshots/login-light.png) | [login-dark.png](screenshots/login-dark.png) |
+| Sign up (`signup.html`) | [signup-light.png](screenshots/signup-light.png) | [signup-dark.png](screenshots/signup-dark.png) |
+| Customer account (`account.html`) | [account-light.png](screenshots/account-light.png) | [account-dark.png](screenshots/account-dark.png) |
+| Admin dashboard (`admin.html`) | [admin-dashboard-light.png](screenshots/admin-dashboard-light.png) | [admin-dashboard-dark.png](screenshots/admin-dashboard-dark.png) |
+| Admin products (`admin-products.html`) | [admin-products-light.png](screenshots/admin-products-light.png) | [admin-products-dark.png](screenshots/admin-products-dark.png) |
+| Admin orders (`admin-orders.html`) | [admin-orders-light.png](screenshots/admin-orders-light.png) | [admin-orders-dark.png](screenshots/admin-orders-dark.png) |
+| Admin users (`admin-users.html`) | [admin-users-light.png](screenshots/admin-users-light.png) | [admin-users-dark.png](screenshots/admin-users-dark.png) |
+| Admin settings (`admin-settings.html`) | [admin-settings-light.png](screenshots/admin-settings-light.png) | [admin-settings-dark.png](screenshots/admin-settings-dark.png) |
+| Manage (legacy redirect, `manage.html`) | [manage-light.png](screenshots/manage-light.png) | [manage-dark.png](screenshots/manage-dark.png) |
 
 ## Team
 
@@ -379,7 +386,7 @@ before final submission. No names or IDs are invented in this repository.
 
 | Full Name | Student ID | Main Contribution |
 | --- | --- | --- |
-| TODO: team member full name | TODO: student ID | TODO: main contribution |
-| TODO: team member full name | TODO: student ID | TODO: main contribution |
+|Abdelrahman Elsam| 2401242055 | users page + admin dashboard |
+|  | TODO: student ID | TODO: main contribution |
 | TODO: team member full name | TODO: student ID | TODO: main contribution |
 | TODO: team member full name | TODO: student ID | TODO: main contribution |
