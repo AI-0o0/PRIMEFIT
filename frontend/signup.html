@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a PrimeFit account.">
+  <title>Sign up | PrimeFit</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="ui.css">
+  <script src="ui.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="signup.js" defer></script>
+</head>
+<body class="store-page">
+  <header class="store-header">
+    <div class="store-wrap store-header-inner">
+      <a class="wordmark store-wordmark" href="index.html">PRIMEFIT</a>
+      <nav class="store-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <span class="store-auth" data-auth-nav></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="signup-title">
+      <h1 id="signup-title">Create Account</h1>
+      <p class="auth-subtitle">Join PrimeFit</p>
+      <form class="auth-form" id="signup-form" novalidate>
+        <div class="store-field">
+          <label for="signup-name">Full Name</label>
+          <input id="signup-name" name="name" autocomplete="name" placeholder="Enter your full name" required>
+        </div>
+        <div class="store-field">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required>
+        </div>
+        <div class="store-field">
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" placeholder="Enter your password" required>
+        </div>
+        <div class="store-field">
+          <label for="signup-confirm">Confirm Password</label>
+          <input id="signup-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Confirm your password" required>
+        </div>
+        <p class="auth-message" id="signup-message" role="alert"></p>
+        <button class="store-button store-primary store-wide" type="submit">Create Account</button>
+      </form>
+      <div class="auth-links">
+        <p>Already have an account? <a href="login.html" id="login-link">Login</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="store-footer">
+    <div class="store-wrap store-footer-inner">
+      <p>© 2026 PrimeFit</p>
+      <a href="index.html#contact">Contact us</a>
+    </div>
+  </footer>
+</body>
+</html>

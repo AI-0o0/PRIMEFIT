@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Settings | PrimeFit Admin</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("primefit-admin-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.classList.add(saved);
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="ui.css">
+  <script src="ui.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="admin-shell.js" defer></script>
+  <script src="admin-settings.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="settings">
+  <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+      <main class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Preferences</p>
+            <h2>Settings</h2>
+            <p>Manage the store contact information shown on the landing page.</p>
+          </div>
+        </div>
+
+        <p class="store-status" id="settings-status" role="status"></p>
+
+        <section class="admin-panel" aria-labelledby="settings-form-title">
+          <div class="admin-panel-head">
+            <div>
+              <h2 id="settings-form-title">Store contact information</h2>
+              <p class="admin-panel-sub">These details appear in the landing page contact area.</p>
+            </div>
+          </div>
+
+          <p class="admin-empty admin-view-note" id="settings-view-note" hidden>Only a super admin can edit store settings. You can still view the current contact information here.</p>
+
+          <form id="settings-form">
+            <div class="checkout-fields">
+              <label class="store-field">Store name<input name="storeName" required maxlength="80" autocomplete="organization"></label>
+              <label class="store-field">Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+              <label class="store-field">Phone<input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+              <label class="store-field">Address<input name="address" required maxlength="200" autocomplete="street-address"></label>
+            </div>
+            <div class="admin-inline-actions">
+              <button class="store-button store-primary" id="settings-save" type="submit">Save changes</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

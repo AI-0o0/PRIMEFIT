@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Products | PrimeFit Admin</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("primefit-admin-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.classList.add(saved);
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="ui.css">
+  <script src="ui.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="admin-shell.js" defer></script>
+  <script src="admin-products.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="products">
+  <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
+
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+
+      <main class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2>Manage Products</h2>
+            <p>Add, edit, and remove store products. Low-stock items are flagged automatically.</p>
+          </div>
+          <div class="admin-page-actions">
+            <button class="store-button" id="products-export" type="button">Export CSV</button>
+          </div>
+        </div>
+
+        <p class="store-status" id="products-status" role="status"></p>
+
+        <section class="admin-panel" id="product-form-panel" aria-labelledby="product-form-title">
+          <div class="admin-panel-head">
+            <div>
+              <h2 id="product-form-title">Add a product</h2>
+              <p class="admin-panel-sub" id="product-form-subtitle">Fill in the product details below.</p>
+            </div>
+          </div>
+          <form id="product-form">
+            <div class="checkout-fields">
+              <label class="store-field">Product name<input name="name" required></label>
+              <label class="store-field">Category<select name="category" required></select></label>
+              <label class="store-field">Price (EGP)<input name="price" type="number" min="1" required></label>
+              <label class="store-field">Stock<input name="stock" type="number" min="0" required></label>
+              <label class="store-field full-field">Description<input name="description" required></label>
+              <label class="store-field full-field">Image path or URL<input name="image" placeholder="Use the category image or enter a URL" required></label>
+            </div>
+            <div class="admin-inline-actions">
+              <button class="store-button store-primary" type="submit">Add product</button>
+              <button class="store-button admin-button-ghost" id="cancel" type="button" hidden>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="product-list-title">
+          <div class="admin-panel-head">
+            <div>
+              <h2 id="product-list-title">Products</h2>
+              <p class="admin-panel-sub" id="product-filter-count">Loading products…</p>
+            </div>
+          </div>
+
+          <div class="admin-toolbar">
+            <label class="store-field">Search products
+              <input id="product-search" type="search" placeholder="Search by name, category or description" autocomplete="off">
+            </label>
+            <label class="store-field">Category
+              <select id="category-filter">
+                <option value="">All categories</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="products-table" aria-label="Products">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

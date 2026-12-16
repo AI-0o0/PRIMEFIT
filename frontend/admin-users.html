@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Users &amp; Roles | PrimeFit Admin</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("primefit-admin-theme");
+      if (saved === "dark" || saved === "light") document.documentElement.classList.add(saved);
+    } catch (error) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="ui.css">
+  <script src="ui.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="admin-shell.js" defer></script>
+  <script src="admin-users.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="users">
+  <p class="store-status admin-loading" id="admin-status" role="status">Checking access…</p>
+
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+
+      <main class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Team</p>
+            <h2>Users &amp; Roles</h2>
+            <p>View customer and staff accounts. Super admins can add staff, change roles and disable or enable access.</p>
+          </div>
+        </div>
+
+        <p class="store-status" id="users-status" role="status"></p>
+
+        <section class="admin-panel" id="staff-form-panel" aria-labelledby="staff-form-title" hidden>
+          <div class="admin-panel-head">
+            <div>
+              <h2 id="staff-form-title">Add a staff account</h2>
+              <p class="admin-panel-sub">Create an admin or support account. Your own session stays signed in as you.</p>
+            </div>
+          </div>
+          <form id="staff-form">
+            <div class="checkout-fields">
+              <label class="store-field">Full name<input name="name" required maxlength="80" autocomplete="off"></label>
+              <label class="store-field">Email<input name="email" type="email" required autocomplete="off"></label>
+              <label class="store-field">Role
+                <select name="role" required>
+                  <option value="support">Support</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              <label class="store-field">Temporary password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+            </div>
+            <div class="admin-inline-actions">
+              <button class="store-button store-primary" type="submit">Create account</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="users-list-title">
+          <div class="admin-panel-head">
+            <div>
+              <h2 id="users-list-title">Accounts</h2>
+              <p class="admin-panel-sub" id="users-summary">Loading users…</p>
+            </div>
+          </div>
+
+          <p class="admin-empty admin-view-note" id="users-view-note" hidden>Only a super admin can create accounts, change roles or disable users. You can still view the directory here.</p>
+
+          <div class="admin-tabs" id="user-tabs" role="tablist" aria-label="Filter users by role">
+            <button class="admin-tab" type="button" role="tab" data-filter="all" aria-selected="true">All <span class="admin-tab-count" data-count="all">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-filter="customers" aria-selected="false">Customers <span class="admin-tab-count" data-count="customers">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-filter="admins" aria-selected="false">Admins <span class="admin-tab-count" data-count="admins">0</span></button>
+            <button class="admin-tab" type="button" role="tab" data-filter="support" aria-selected="false">Support <span class="admin-tab-count" data-count="support">0</span></button>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table" id="users-table" aria-label="Users">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Joined</th>
+                  <th>Orders</th>
+                  <th>Active</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

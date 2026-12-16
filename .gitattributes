@@ -1,0 +1,14 @@
+# Normalize line endings across Windows/Linux/macOS.
+# Git stores LF in the repository and checks out the native ending.
+* text=auto
+
+# Never treat binary files as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
