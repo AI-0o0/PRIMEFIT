@@ -127,27 +127,33 @@
 .account-order-track {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .account-track-step {
   position: relative;
-  padding-top: 9px;
+  display: grid;
+  gap: 5px;
+  padding: 15px 10px 0 0;
   border-top: 3px solid var(--border);
   color: var(--muted-text);
   font-size: 12px;
   font-weight: 700;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.account-track-step:not(:last-child)::after {
+.account-track-dot {
   position: absolute;
-  top: 5px;
-  right: -8px;
-  color: var(--muted-text);
-  content: "→";
+  top: -7px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .account-track-step[data-state="complete"],
@@ -156,14 +162,39 @@
   color: var(--text);
 }
 
-.account-track-step[data-state="current"] {
+.account-track-step[data-state="complete"] .account-track-dot,
+.account-track-step[data-state="current"] .account-track-dot {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.account-track-step[data-state="current"] .account-track-label {
   color: var(--gold);
 }
 
 .account-track-step.account-track-cancelled {
   grid-column: 1 / -1;
-  border-color: var(--error-text);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border: 1px solid var(--error-text);
+  border-radius: 8px;
+  background: var(--subtle-surface);
   color: var(--error-text);
+}
+
+.account-track-cancelled .account-track-dot {
+  position: static;
+  flex: 0 0 auto;
+  border-color: currentColor;
+  background: currentColor;
+}
+
+.account-track-cancelled small {
+  color: var(--muted-text);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .account-order-actions {
@@ -174,7 +205,14 @@
 
 .account-cancel-order {
   border-color: var(--error-text);
+  background: transparent;
   color: var(--error-text);
+}
+
+.account-cancel-order:hover {
+  border-color: var(--error-text);
+  background: var(--error-text);
+  color: var(--page);
 }
 
 .account-order-details {
@@ -370,14 +408,10 @@
 
   .account-order-track {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 10px;
+    gap: 16px 10px;
   }
 
   .account-theme-options {
     grid-template-columns: 1fr;
-  }
-
-  .account-track-step:nth-child(2)::after {
-    display: none;
   }
 }

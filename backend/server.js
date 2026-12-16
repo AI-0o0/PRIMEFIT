@@ -268,6 +268,15 @@ app.post('/api/orders', optionalAuth, async function (req, res) {
   res.status(201).json(order);
 });
 
+// Unknown API routes stay JSON; other missing pages get the branded store 404.
+app.use(function (req, res, next) {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+  if (req.method !== 'GET' || !req.accepts('html')) return next();
+  res.status(404).sendFile(path.join(__dirname, '../frontend/404.html'));
+});
+
 // Express 5 sends errors from async routes here.
 app.use(function (error, req, res, next) {
   if (error.name === 'ValidationError') {

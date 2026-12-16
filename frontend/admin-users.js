@@ -161,6 +161,17 @@ function buildUserRow(user) {
   return row;
 }
 
+function usersEmptyState(title, message, actionLabel, onAction) {
+  const ui = window.PrimeFitUI;
+  if (!ui) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty";
+    empty.textContent = message;
+    return empty;
+  }
+  return ui.emptyState({ icon: "search", title: title, message: message, actionLabel: actionLabel, onAction: onAction });
+}
+
 function renderUsers() {
   updateUserCounts();
   usersTbody.replaceChildren();
@@ -181,10 +192,21 @@ function renderUsers() {
     const emptyRow = usersTbody.insertRow();
     const emptyCell = emptyRow.insertCell();
     emptyCell.colSpan = 6;
-    const empty = document.createElement("p");
-    empty.className = "admin-empty";
-    empty.textContent = total ? "No users match this filter." : "No users yet.";
-    emptyCell.append(empty);
+    if (total) {
+      emptyCell.append(usersEmptyState(
+        "No users in this filter",
+        "Switch to All to review every customer and staff account.",
+        "Show all users",
+        function () { activeUserFilter = "all"; renderUsers(); }
+      ));
+    } else {
+      emptyCell.append(usersEmptyState(
+        "No users yet",
+        "Customer accounts appear here after signup, and staff accounts can be created above.",
+        "Refresh users",
+        loadUsers
+      ));
+    }
     return;
   }
 
@@ -194,23 +216,40 @@ function renderUsers() {
 }
 
 async function loadUsers() {
-  usersSummary.textContent = "Loading users…";
+  const ui = window.PrimeFitUI;
+  usersSummary.textContent = "";
+  if (ui) ui.tableSkeleton(usersTbody, 6, 5);
   try {
     const users = await request("/api/admin/users");
     adminUsersList = Array.isArray(users) ? users : [];
     renderUsers();
   } catch (error) {
+    usersTbody.replaceChildren();
     usersSummary.textContent = "Unable to load users.";
     usersStatus.textContent = error.status === 403
       ? "You do not have permission to view users."
       : error.message;
+    if (ui) ui.toast(usersStatus.textContent, { type: "error" });
   }
 }
 
 async function changeUserRole(user, select) {
+  const ui = window.PrimeFitUI;
   const previousRole = user.role;
   const nextRole = select.value;
   if (nextRole === previousRole) return;
+
+  const confirmed = await ui.confirm({
+    title: "Change " + user.name + "'s role?",
+    message: user.name + " will switch from " + userRoleLabel(previousRole) + " to " + userRoleLabel(nextRole) +
+      ". Staff roles can open parts of the admin dashboard, so make sure this matches their responsibilities.",
+    confirmLabel: "Change role",
+    cancelLabel: "Keep " + userRoleLabel(previousRole)
+  });
+  if (!confirmed) {
+    select.value = previousRole;
+    return;
+  }
 
   select.disabled = true;
   usersStatus.textContent = "Updating " + user.name + "…";
@@ -218,16 +257,33 @@ async function changeUserRole(user, select) {
     const updated = await request("/api/admin/users/" + user.id + "/role", "PUT", { role: nextRole });
     replaceUser(updated);
     renderUsers();
-    usersStatus.textContent = updated.name + " is now " + userRoleLabel(updated.role) + ".";
+    const message = updated.name + " is now " + userRoleLabel(updated.role) + ".";
+    usersStatus.textContent = message;
+    if (ui) ui.toast(message, { type: "success" });
   } catch (error) {
     select.value = previousRole;
     select.disabled = false;
     usersStatus.textContent = error.message || "Could not change the role.";
+    if (ui) ui.toast(usersStatus.textContent, { type: "error" });
   }
 }
 
 async function toggleUserActive(user, button) {
-  button.disabled = true;
+  const ui = window.PrimeFitUI;
+  const disabling = user.isActive;
+  if (disabling) {
+    const confirmed = await ui.confirm({
+      tone: "danger",
+      title: "Disable " + user.name + "?",
+      message: "They will be signed out on their next request and will not be able to log in until an account is enabled again.",
+      confirmLabel: "Disable account",
+      cancelLabel: "Keep active"
+    });
+    if (!confirmed) return;
+  }
+
+  if (ui) ui.setBusy(button, true);
+  else button.disabled = true;
   usersStatus.textContent = "Updating " + user.name + "…";
   try {
     const updated = await request("/api/admin/users/" + user.id + "/active", "PUT", {
@@ -235,30 +291,40 @@ async function toggleUserActive(user, button) {
     });
     replaceUser(updated);
     renderUsers();
-    usersStatus.textContent = updated.isActive
+    const message = updated.isActive
       ? updated.name + " has been enabled."
       : updated.name + " has been disabled.";
+    usersStatus.textContent = message;
+    if (ui) ui.toast(message, { type: updated.isActive ? "success" : "warning" });
   } catch (error) {
-    button.disabled = false;
+    if (ui) ui.setBusy(button, false);
+    else button.disabled = false;
     usersStatus.textContent = error.message || "Could not update the account.";
+    if (ui) ui.toast(usersStatus.textContent, { type: "error" });
   }
 }
 
 async function handleStaffSubmit(event) {
   event.preventDefault();
+  const ui = window.PrimeFitUI;
   usersStatus.textContent = "";
   const submitButton = staffForm.querySelector("button[type=submit]");
-  submitButton.disabled = true;
+  if (ui) ui.setBusy(submitButton, true);
+  else submitButton.disabled = true;
   const data = Object.fromEntries(new FormData(staffForm));
   try {
     const created = await request("/api/admin/users", "POST", data);
     staffForm.reset();
-    usersStatus.textContent = "Account created for " + created.email + " (" + userRoleLabel(created.role) + ").";
+    const message = "Account created for " + created.email + " (" + userRoleLabel(created.role) + ").";
+    usersStatus.textContent = message;
+    if (ui) ui.toast(message, { type: "success" });
     await loadUsers();
   } catch (error) {
     usersStatus.textContent = error.message || "Could not create the account.";
+    if (ui) ui.toast(usersStatus.textContent, { type: "error" });
   } finally {
-    submitButton.disabled = false;
+    if (ui) ui.setBusy(submitButton, false);
+    else submitButton.disabled = false;
   }
 }
 

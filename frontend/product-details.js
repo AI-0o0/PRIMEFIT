@@ -23,7 +23,7 @@ async function showProduct() {
   quantity.max = Math.min(product.stock, maxQuantity);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    addToCart(product, Number(quantity.value));
+    addToCart(product, Number(quantity.value), image);
   });
   details.hidden = false;
 }

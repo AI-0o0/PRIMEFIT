@@ -29,17 +29,21 @@ function renderCheckout() {
 
 checkoutForm.addEventListener("submit", async event => {
   event.preventDefault();
+  const ui = window.PrimeFitUI;
   const items = getCartItems();
   if (!items.length) {
     renderCheckout();
+    if (ui) ui.toast("Your cart is empty. Add a product before checking out.", { type: "warning" });
     return;
   }
 
   const data = Object.fromEntries(new FormData(checkoutForm));
   data.paymentMethod = data.payment;
   data.items = items.map(item => ({ product: item._id, quantity: item.quantity }));
-  const submit = checkoutForm.querySelector("button");
-  submit.disabled = true;
+  const submit = checkoutForm.querySelector("button[type=submit]");
+  if (ui) ui.unlockAudio();
+  if (ui) ui.setBusy(submit, true);
+  else submit.disabled = true;
   try {
     const order = await request("/api/orders", "POST", data);
     const cleared = saveCart({});
@@ -50,9 +54,17 @@ checkoutForm.addEventListener("submit", async event => {
       "Order " + order._id + " · " + formatPrice(order.totalPrice) + " · " + order.paymentMethod +
       ". No payment was collected." + (cleared ? "" : " Please clear your cart manually.");
     document.querySelector("#confirmation-title").focus();
+    if (ui) {
+      ui.toast("Order placed successfully. Thank you for training with PrimeFit.", { type: "success" });
+      ui.playCheckoutSuccessSound();
+      ui.confetti();
+    }
   } catch (error) {
-    alert(error.message);
-    submit.disabled = false;
+    if (ui) ui.toast(error.message, { type: "error" });
+    else document.querySelector("#checkout-status").textContent = error.message;
+  } finally {
+    if (ui) ui.setBusy(submit, false);
+    else submit.disabled = false;
   }
 });
 

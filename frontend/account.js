@@ -62,6 +62,45 @@ function setAccountMessage(element, message, state) {
   else delete element.dataset.state;
 }
 
+function accountUi() {
+  return window.PrimeFitUI || null;
+}
+
+function showAccountToast(message, type) {
+  const ui = accountUi();
+  if (ui) ui.toast(message, { type: type || "info" });
+}
+
+function buildAccountOrdersEmptyState() {
+  const ui = accountUi();
+  if (!ui) return;
+  accountOrdersEmpty.replaceChildren(ui.emptyState({
+    icon: "orders",
+    title: "No orders yet",
+    message: "Your completed orders will appear here with their delivery progress.",
+    actionLabel: "Browse products",
+    href: "products.html"
+  }));
+}
+
+function showAccountOrderSkeletons() {
+  const ui = accountUi();
+  accountOrdersList.replaceChildren();
+  if (!ui) return;
+  for (let index = 0; index < 2; index += 1) {
+    const order = document.createElement("div");
+    order.className = "ui-skeleton-order";
+    order.setAttribute("aria-hidden", "true");
+    for (let line = 0; line < 3; line += 1) {
+      const bar = document.createElement("span");
+      bar.className = "ui-skeleton ui-skeleton-line";
+      order.append(bar);
+    }
+    accountOrdersList.append(order);
+  }
+  accountOrdersList.setAttribute("aria-busy", "true");
+}
+
 function fillAccountProfile(user) {
   for (const field of ["name", "email", "phone", "city", "address"]) {
     accountProfileForm.elements[field].value = user[field] || "";
@@ -84,6 +123,7 @@ function saveAccountTheme(preference) {
   const next = window.PrimeFitTheme ? window.PrimeFitTheme.set(preference) : "auto";
   syncAccountThemeChoice();
   setAccountMessage(accountThemeStatus, ACCOUNT_THEME_MESSAGES[next], "success");
+  showAccountToast(ACCOUNT_THEME_MESSAGES[next], "info");
 }
 
 function buildAccountTrack(status) {
@@ -95,7 +135,14 @@ function buildAccountTrack(status) {
   if (status === "cancelled") {
     const cancelled = document.createElement("li");
     cancelled.className = "account-track-step account-track-cancelled";
-    cancelled.textContent = "Cancelled";
+    const dot = document.createElement("span");
+    dot.className = "account-track-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const label = document.createElement("strong");
+    label.textContent = "Cancelled";
+    const note = document.createElement("small");
+    note.textContent = "Reserved stock was returned to the catalog.";
+    cancelled.append(dot, label, note);
     track.append(cancelled);
     return track;
   }
@@ -105,7 +152,14 @@ function buildAccountTrack(status) {
     const item = document.createElement("li");
     item.className = "account-track-step";
     item.dataset.state = index < currentIndex ? "complete" : index === currentIndex ? "current" : "upcoming";
-    item.textContent = ACCOUNT_STATUS_LABELS[step];
+    item.dataset.step = step;
+    const dot = document.createElement("span");
+    dot.className = "account-track-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "account-track-label";
+    label.textContent = ACCOUNT_STATUS_LABELS[step];
+    item.append(dot, label);
     track.append(item);
   });
   return track;
@@ -229,6 +283,7 @@ function buildAccountOrder(order) {
 }
 
 function renderAccountOrders() {
+  accountOrdersList.removeAttribute("aria-busy");
   accountOrdersList.replaceChildren();
   accountOrdersEmpty.hidden = customerOrders.length !== 0;
   accountOrdersSummary.textContent = customerOrders.length
@@ -241,8 +296,10 @@ function renderAccountOrders() {
 
 async function loadAccountOrders() {
   setAccountMessage(accountOrdersStatus, "");
-  accountOrdersSummary.textContent = "Loading orders…";
   accountOrdersRefresh.disabled = true;
+  accountOrdersEmpty.hidden = true;
+  accountOrdersSummary.textContent = "";
+  showAccountOrderSkeletons();
   try {
     const orders = await request("/api/account/orders");
     customerOrders = Array.isArray(orders) ? orders : [];
@@ -251,24 +308,43 @@ async function loadAccountOrders() {
     customerOrders = [];
     renderAccountOrders();
     setAccountMessage(accountOrdersStatus, error.message, "error");
+    showAccountToast(error.message, "error");
   } finally {
     accountOrdersRefresh.disabled = false;
   }
 }
 
 async function cancelAccountOrder(order, button) {
-  if (!window.confirm("Cancel order #" + order._id + "? Reserved stock will be restored.")) return;
-  button.disabled = true;
+  const ui = accountUi();
+  const itemCount = (order.items || []).reduce(function (sum, item) {
+    return sum + (Number(item.quantity) || 0);
+  }, 0);
+  const confirmed = await ui.confirm({
+    tone: "danger",
+    title: "Cancel order #" + order._id + "?",
+    message: itemCount + " item" + (itemCount === 1 ? "" : "s") + " · total " + accountPrice(order.totalPrice) +
+      ". The reserved stock will be returned to the catalog and this cannot be undone.",
+    confirmLabel: "Cancel order",
+    cancelLabel: "Keep order"
+  });
+  if (!confirmed) return;
+
+  if (ui) ui.setBusy(button, true);
+  else button.disabled = true;
   setAccountMessage(accountOrdersStatus, "Cancelling order…");
   try {
     const updated = await request("/api/account/orders/" + order._id + "/cancel", "PUT");
     const index = customerOrders.findIndex(function (item) { return item._id === order._id; });
     if (index !== -1) customerOrders[index] = updated;
     renderAccountOrders();
-    setAccountMessage(accountOrdersStatus, "Order #" + order._id + " cancelled. Reserved stock restored.", "success");
+    const message = "Order #" + order._id + " cancelled. Reserved stock restored.";
+    setAccountMessage(accountOrdersStatus, message, "success");
+    showAccountToast(message, "success");
   } catch (error) {
-    button.disabled = false;
+    if (ui) ui.setBusy(button, false);
+    else button.disabled = false;
     setAccountMessage(accountOrdersStatus, error.message, "error");
+    showAccountToast(error.message, "error");
   }
 }
 
@@ -292,7 +368,7 @@ accountProfileForm.addEventListener("submit", async function (event) {
     }
   }
 
-  submit.disabled = true;
+  if (accountUi()) accountUi().setBusy(submit, true);
   try {
     const result = await request("/api/account/profile", "PUT", data);
     currentAccountUser = result.user;
@@ -300,10 +376,13 @@ accountProfileForm.addEventListener("submit", async function (event) {
     updateAccountIdentity();
     await refreshAuthNav(currentAccountUser);
     setAccountMessage(accountProfileStatus, "Information saved.", "success");
+    showAccountToast("Your information was saved.", "success");
   } catch (error) {
     setAccountMessage(accountProfileStatus, error.message, "error");
+    showAccountToast(error.message, "error");
   } finally {
     submit.disabled = false;
+    if (accountUi()) accountUi().setBusy(submit, false);
   }
 });
 
@@ -325,16 +404,20 @@ accountPasswordForm.addEventListener("submit", async function (event) {
   }
 
   const submit = accountPasswordForm.querySelector("button[type=submit]");
-  submit.disabled = true;
+  if (accountUi()) accountUi().setBusy(submit, true);
+  else submit.disabled = true;
   try {
     const result = await request("/api/account/password", "PUT", data);
     currentAccountUser = result.user;
     accountPasswordForm.reset();
     setAccountMessage(accountPasswordStatus, "Password changed. Your current session is still active.", "success");
+    showAccountToast("Password changed.", "success");
   } catch (error) {
     setAccountMessage(accountPasswordStatus, error.message, "error");
+    showAccountToast(error.message, "error");
   } finally {
-    submit.disabled = false;
+    if (accountUi()) accountUi().setBusy(submit, false);
+    else submit.disabled = false;
   }
 });
 
@@ -366,5 +449,6 @@ accountLogout.addEventListener("click", async function () {
   updateAccountIdentity();
   accountPageStatus.textContent = "";
   accountApp.hidden = false;
+  buildAccountOrdersEmptyState();
   await loadAccountOrders();
 })();

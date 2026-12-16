@@ -225,13 +225,49 @@ function renderOrderRow(order) {
   return fragment;
 }
 
+function filteredOrders() {
+  return adminOrders.filter(function (order) {
+    return !activeOrderFilter || (order.status || "pending") === activeOrderFilter;
+  });
+}
+
+function ordersEmptyState(title, message, actionLabel, onAction) {
+  const ui = window.PrimeFitUI;
+  if (!ui) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty";
+    empty.textContent = message;
+    return empty;
+  }
+  return ui.emptyState({ icon: "orders", title: title, message: message, actionLabel: actionLabel, onAction: onAction });
+}
+
+function exportOrdersCsv() {
+  const ui = window.PrimeFitUI;
+  if (!ui) return;
+  const rows = [["Order", "Customer", "Phone", "City", "Items", "Total", "Payment", "Date", "Status"]];
+  for (const order of filteredOrders()) {
+    rows.push([
+      order._id,
+      order.fullName || "Guest",
+      order.phone || "",
+      order.city || "",
+      orderItemCount(order),
+      order.totalPrice,
+      order.paymentMethod || "",
+      formatOrderDate(order.createdAt),
+      orderStatusLabel(order.status || "pending")
+    ]);
+  }
+  ui.downloadCsv("primefit-orders.csv", rows);
+  ui.toast("Exported " + (rows.length - 1) + " order" + (rows.length === 2 ? "" : "s") + " to CSV.", { type: "success" });
+}
+
 function renderOrders() {
   updateOrderCounts();
   ordersTbody.replaceChildren();
 
-  const filtered = adminOrders.filter(function (order) {
-    return !activeOrderFilter || (order.status || "pending") === activeOrderFilter;
-  });
+  const filtered = filteredOrders();
 
   const total = adminOrders.length;
   ordersSummary.textContent = "Showing " + filtered.length + " of " + total + " order" + (total === 1 ? "" : "s") +
@@ -245,10 +281,21 @@ function renderOrders() {
     const emptyRow = ordersTbody.insertRow();
     const emptyCell = emptyRow.insertCell();
     emptyCell.colSpan = 10;
-    const empty = document.createElement("p");
-    empty.className = "admin-empty";
-    empty.textContent = total ? "No orders match this status." : "No orders yet.";
-    emptyCell.append(empty);
+    if (total) {
+      emptyCell.append(ordersEmptyState(
+        "No orders in this status",
+        "Switch back to All orders or pick another status to keep reviewing.",
+        "Show all orders",
+        function () { activeOrderFilter = ""; renderOrders(); }
+      ));
+    } else {
+      emptyCell.append(ordersEmptyState(
+        "No orders yet",
+        "New customer orders will appear here as soon as checkout is completed.",
+        "Refresh orders",
+        loadOrders
+      ));
+    }
     return;
   }
 
@@ -258,27 +305,46 @@ function renderOrders() {
 }
 
 async function loadOrders() {
+  const ui = window.PrimeFitUI;
   ordersStatus.textContent = "";
-  ordersSummary.textContent = "Loading orders…";
+  ordersSummary.textContent = "";
+  if (ui) ui.tableSkeleton(ordersTbody, 10, 5);
   if (ordersRefresh) ordersRefresh.disabled = true;
   try {
     const orders = await request("/api/orders");
     adminOrders = Array.isArray(orders) ? orders : [];
     renderOrders();
   } catch (error) {
+    ordersTbody.replaceChildren();
     ordersSummary.textContent = "Unable to load orders.";
     ordersStatus.textContent = error.status === 403
       ? "You do not have permission to view orders."
       : error.message;
+    if (ui) ui.toast(ordersStatus.textContent, { type: "error" });
   } finally {
     if (ordersRefresh) ordersRefresh.disabled = false;
   }
 }
 
 async function updateOrderStatus(order, select) {
+  const ui = window.PrimeFitUI;
   const previousStatus = order.status || "pending";
   const nextStatus = select.value;
   if (nextStatus === previousStatus) return;
+
+  if (nextStatus === "cancelled") {
+    const confirmed = await ui.confirm({
+      tone: "danger",
+      title: "Cancel order " + shortOrderId(order._id) + "?",
+      message: "The order will be marked as cancelled and its reserved stock will be returned to the catalog. This cannot be undone.",
+      confirmLabel: "Cancel order",
+      cancelLabel: "Keep order"
+    });
+    if (!confirmed) {
+      select.value = previousStatus;
+      return;
+    }
+  }
 
   select.disabled = true;
   ordersStatus.textContent = "Updating order " + shortOrderId(order._id) + "…";
@@ -287,13 +353,16 @@ async function updateOrderStatus(order, select) {
     const index = adminOrders.findIndex(function (item) { return item._id === order._id; });
     if (index !== -1) adminOrders[index] = updated;
     renderOrders();
-    ordersStatus.textContent = nextStatus === "cancelled"
+    const message = nextStatus === "cancelled"
       ? "Order " + shortOrderId(order._id) + " cancelled. Reserved stock restored."
       : "Order " + shortOrderId(order._id) + " marked as " + orderStatusLabel(nextStatus).toLowerCase() + ".";
+    ordersStatus.textContent = message;
+    if (ui) ui.toast(message, { type: nextStatus === "cancelled" ? "warning" : "success" });
   } catch (error) {
     select.value = previousStatus;
     select.disabled = false;
     ordersStatus.textContent = error.message || "Could not update the order status.";
+    if (ui) ui.toast(ordersStatus.textContent, { type: "error" });
   }
 }
 
@@ -308,6 +377,8 @@ async function updateOrderStatus(order, select) {
     renderOrders();
   });
   if (ordersRefresh) ordersRefresh.addEventListener("click", loadOrders);
+  const exportButton = document.querySelector("#orders-export");
+  if (exportButton) exportButton.addEventListener("click", exportOrdersCsv);
 
   await loadOrders();
 })();

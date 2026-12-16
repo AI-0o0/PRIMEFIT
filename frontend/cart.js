@@ -3,7 +3,38 @@ const cartEmpty = document.querySelector("#cart-empty");
 const cartItems = document.querySelector("#cart-items");
 const cartTemplate = document.querySelector("#cart-item");
 
+function showCartEmptyState() {
+  const ui = window.PrimeFitUI;
+  if (!ui) return;
+  cartEmpty.replaceChildren(ui.emptyState({
+    icon: "cart",
+    title: "Your cart is empty",
+    message: "Find something for your next session and it will show up here.",
+    actionLabel: "Browse products",
+    href: "products.html",
+    actionId: "browse-products"
+  }));
+}
+
+function restoreCartItem(item, quantity) {
+  const ui = window.PrimeFitUI;
+  const cart = readCart();
+  const restored = Math.min(quantity, Math.min(maxQuantity, item.stock));
+  if (restored < 1) return;
+  cart[item._id] = restored;
+  if (!saveCart(cart)) {
+    if (ui) ui.toast("Your browser couldn’t restore the item. Please try again.", { type: "error" });
+    return;
+  }
+  renderCart();
+  if (ui) {
+    ui.toast(item.name + " restored to your cart.", { type: "success" });
+    ui.pulseCartBadge();
+  }
+}
+
 function updateQuantity(item, change) {
+  const ui = window.PrimeFitUI;
   const cart = readCart();
   const current = cart[item._id] || 0;
   const quantity = change === "remove" ? 0 : current + change;
@@ -20,12 +51,22 @@ function updateQuantity(item, change) {
   }
 
   if (!saveCart(cart)) {
-    alert("Your browser couldn’t update the cart. Please try again.");
+    if (ui) ui.toast("Your browser couldn’t update the cart. Please try again.", { type: "error" });
     return;
   }
 
   renderCart();
-  alert(quantity ? `Quantity updated to ${quantity}.` : `${item.name} removed.`);
+
+  if (change === "remove") {
+    if (ui) {
+      ui.toast(item.name + " removed from your cart.", {
+        type: "info",
+        action: { label: "Undo", onClick: function () { restoreCartItem(item, current); } }
+      });
+    }
+  } else if (ui) {
+    ui.toast(item.name + " quantity updated to " + quantity + ".", { type: "success" });
+  }
 
   const updatedRow = document.getElementById(item._id);
   if (updatedRow) {
@@ -33,7 +74,7 @@ function updateQuantity(item, change) {
     (button.disabled ? updatedRow.querySelector(".cart-remove") : button).focus();
   } else {
     const nextButton = cartItems.querySelector(".cart-remove") || document.querySelector("#browse-products");
-    nextButton.focus();
+    if (nextButton) nextButton.focus();
   }
 }
 
@@ -74,5 +115,6 @@ function renderCart() {
   }
 }
 
+showCartEmptyState();
 startStore(renderCart);
 window.addEventListener("storage", renderCart);

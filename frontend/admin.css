@@ -460,6 +460,18 @@
   text-align: center;
 }
 
+.admin-table .ui-skeleton-row td {
+  padding-block: 16px;
+}
+
+.admin-table .ui-skeleton-row:hover {
+  background: transparent;
+}
+
+.admin-table td .ui-empty-state {
+  padding: 18px 10px;
+}
+
 /* Tables */
 .admin-table-wrap {
   overflow-x: auto;
@@ -490,6 +502,10 @@
 
 .admin-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.admin-table tbody tr {
+  transition: background 0.16s ease;
 }
 
 .admin-table tbody tr:hover {
@@ -590,11 +606,15 @@
 }
 
 .admin-button-danger {
+  border-color: var(--error-text);
+  background: transparent;
   color: var(--error-text);
 }
 
 .admin-button-danger:hover {
   border-color: var(--error-text);
+  background: var(--error-text);
+  color: var(--page);
 }
 
 .admin-form-grid {

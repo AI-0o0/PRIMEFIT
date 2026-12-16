@@ -64,21 +64,31 @@ function updateCartCount() {
   }
 }
 
-function addToCart(product, amount = 1) {
+function addToCart(product, amount = 1, source) {
+  const ui = window.PrimeFitUI;
   const cart = readCart();
   const quantity = cart[product._id] || 0;
+  const limit = Math.min(maxQuantity, product.stock);
 
-  if (quantity + amount > Math.min(maxQuantity, product.stock)) {
-    alert(`You can add up to ${Math.min(maxQuantity, product.stock)} in total.`);
-    return;
+  if (quantity + amount > limit) {
+    ui.toast(`You can add up to ${limit} of ${product.name} in total.`, { type: "warning" });
+    return false;
   }
 
   cart[product._id] = quantity + amount;
-  if (saveCart(cart)) {
-    alert(`Added ${product.name} to your cart.`);
-  } else {
-    alert("Your browser couldn’t save the cart. Please enable site storage and try again.");
+  if (!saveCart(cart)) {
+    ui.toast("Your browser couldn’t save the cart. Please enable site storage and try again.", { type: "error" });
+    return false;
   }
+
+  ui.toast(`Added ${product.name} to your cart.`, {
+    type: "success",
+    action: { label: "View cart →", href: "cart.html" }
+  });
+  ui.flyToCart(source);
+  ui.playAddToCartSound();
+  ui.pulseCartBadge();
+  return true;
 }
 
 async function startStore(render) {
@@ -91,6 +101,8 @@ async function startStore(render) {
       if (event.persisted) location.reload();
     });
   } catch (error) {
-    document.querySelector(".store-status").textContent = "Unable to load the store. " + error.message;
+    for (const skeleton of document.querySelectorAll(".ui-skeleton-card")) skeleton.remove();
+    const status = document.querySelector(".store-status");
+    if (status) status.textContent = "Unable to load the store. " + error.message;
   }
 }

@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="store.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="ui.css">
+  <script src="ui.js" defer></script>
   <script src="api.js" defer></script>
   <script src="auth.js" defer></script>
   <script src="admin-shell.js" defer></script>
@@ -36,6 +38,7 @@
             <p>Review incoming orders, open their line items, and update fulfillment status. Cancelling an order returns its reserved stock.</p>
           </div>
           <div class="admin-page-actions">
+            <button class="store-button" id="orders-export" type="button">Export CSV</button>
             <button class="store-button" id="orders-refresh" type="button">Refresh</button>
           </div>
         </div>

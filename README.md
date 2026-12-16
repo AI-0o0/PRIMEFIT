@@ -39,6 +39,7 @@ PrimeFit is a fitness gear store built as a web programming project. The idea is
 
 - Landing page with categories loaded from the API, services, FAQ, reviews, and contact sections; contact info is loaded from the public settings API with hardcoded fallbacks.
 - Store pages: products, product details, cart, checkout, login, and signup.
+- Store and admin feedback: animated toast notifications, custom confirmation dialogs for destructive actions, and skeleton loading states instead of plain loading text.
 - REST API built with Express and Mongoose (MongoDB).
 - Guest browsing, cart, and checkout work with no account required.
 - Optional customer signup/login using an httpOnly cookie session.

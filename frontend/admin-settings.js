@@ -43,21 +43,26 @@ async function loadSettings() {
 async function handleSettingsSubmit(event) {
   event.preventDefault();
   if (!settingsCanEdit) return;
+  const ui = window.PrimeFitUI;
   setSettingsStatus("", "");
   const formData = Object.fromEntries(new FormData(settingsForm));
   const payload = {};
   for (const field of settingsFields) {
     payload[field] = String(formData[field] || "").trim();
   }
-  settingsSave.disabled = true;
+  if (ui) ui.setBusy(settingsSave, true);
+  else settingsSave.disabled = true;
   try {
     const updated = await request("/api/settings", "PUT", payload);
     fillSettingsForm(updated);
     setSettingsStatus("Store settings saved.", "success");
+    if (ui) ui.toast("Store settings saved.", { type: "success" });
   } catch (error) {
     setSettingsStatus(error.message || "Could not save settings.", "error");
+    if (ui) ui.toast(error.message || "Could not save settings.", { type: "error" });
   } finally {
-    settingsSave.disabled = false;
+    if (ui) ui.setBusy(settingsSave, false);
+    else settingsSave.disabled = false;
   }
 }
 

@@ -79,15 +79,54 @@ function productStatus(product) {
   return { label: "In stock", className: "" };
 }
 
-function renderProductTable() {
+function filteredProducts() {
   const searchTerm = productSearch.value.trim().toLowerCase();
   const category = categoryFilter.value;
-  const filtered = adminProducts.filter(function (product) {
+  return adminProducts.filter(function (product) {
     if (category && product.category !== category) return false;
     if (!searchTerm) return true;
     return [product.name, product.category, product.description]
       .some(function (value) { return String(value || "").toLowerCase().includes(searchTerm); });
   });
+}
+
+function resetProductFilters() {
+  productSearch.value = "";
+  categoryFilter.value = "";
+  renderProductTable();
+}
+
+function productEmptyState(title, message, actionLabel, onAction) {
+  const ui = window.PrimeFitUI;
+  if (!ui) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty";
+    empty.textContent = message;
+    return empty;
+  }
+  return ui.emptyState({ icon: "search", title: title, message: message, actionLabel: actionLabel, onAction: onAction });
+}
+
+function exportProductsCsv() {
+  const ui = window.PrimeFitUI;
+  if (!ui) return;
+  const rows = [["Name", "Category", "Price", "Stock", "Status", "Description"]];
+  for (const product of filteredProducts()) {
+    rows.push([
+      product.name,
+      product.category,
+      product.price,
+      product.stock,
+      productStatus(product).label,
+      product.description || ""
+    ]);
+  }
+  ui.downloadCsv("primefit-products.csv", rows);
+  ui.toast("Exported " + (rows.length - 1) + " product" + (rows.length === 2 ? "" : "s") + " to CSV.", { type: "success" });
+}
+
+function renderProductTable() {
+  const filtered = filteredProducts();
 
   productFilterCount.textContent = "Showing " + filtered.length + " of " + adminProducts.length + " products.";
   productTableBody.replaceChildren();
@@ -96,10 +135,21 @@ function renderProductTable() {
     const row = productTableBody.insertRow();
     const cell = row.insertCell();
     cell.colSpan = 7;
-    const empty = document.createElement("p");
-    empty.className = "admin-empty";
-    empty.textContent = adminProducts.length ? "No products match your filters." : "No products yet.";
-    cell.append(empty);
+    if (adminProducts.length) {
+      cell.append(productEmptyState(
+        "No products match your filters",
+        "Try a different search term or reset the category filter.",
+        "Clear filters",
+        resetProductFilters
+      ));
+    } else {
+      cell.append(productEmptyState(
+        "No products yet",
+        "Add your first product with the form above to start selling.",
+        "Add a product",
+        function () { productFields.name.focus(); productFormPanel.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      ));
+    }
     return;
   }
 
@@ -154,22 +204,33 @@ async function reloadProducts() {
 }
 
 async function removeProduct(product) {
-  if (!confirm("Delete " + product.name + "?")) return;
+  const ui = window.PrimeFitUI;
+  const confirmed = await ui.confirm({
+    tone: "danger",
+    title: "Delete " + product.name + "?",
+    message: "This removes the product from the catalog permanently. Existing orders keep their saved item details.",
+    confirmLabel: "Delete product",
+    cancelLabel: "Keep product"
+  });
+  if (!confirmed) return;
   try {
     await request("/api/products/" + product._id, "DELETE");
     if (editingProductId === product._id) resetProductForm();
     await reloadProducts();
-    alert("Product deleted.");
+    productsStatus.textContent = "";
+    if (ui) ui.toast(product.name + " deleted.", { type: "success" });
   } catch (error) {
     productsStatus.textContent = error.message;
-    alert(error.message);
+    if (ui) ui.toast(error.message, { type: "error" });
   }
 }
 
 async function handleProductSubmit(event) {
   event.preventDefault();
+  const ui = window.PrimeFitUI;
   productsStatus.textContent = "";
-  productSave.disabled = true;
+  if (ui) ui.setBusy(productSave, true);
+  else productSave.disabled = true;
   const editing = Boolean(editingProductId);
   const data = Object.fromEntries(new FormData(productForm));
   data.price = Number(data.price);
@@ -182,18 +243,23 @@ async function handleProductSubmit(event) {
     }
     resetProductForm();
     await reloadProducts();
-    alert(editing ? "Changes saved." : "Product added.");
+    const message = editing ? "Product changes saved." : "Product added.";
+    if (ui) ui.toast(message, { type: "success" });
   } catch (error) {
     productsStatus.textContent = error.message;
-    alert(error.message);
+    if (ui) ui.toast(error.message, { type: "error" });
   } finally {
-    productSave.disabled = false;
+    if (ui) ui.setBusy(productSave, false);
+    else productSave.disabled = false;
   }
 }
 
 (async function initProductsPage() {
   const user = await initAdminShell("products", "Products", { roles: ["super_admin", "admin"] });
   if (!user) return;
+
+  const ui = window.PrimeFitUI;
+  if (ui) ui.tableSkeleton(productTableBody, 7, 5);
 
   try {
     const [products, categories] = await Promise.all([
@@ -203,7 +269,9 @@ async function handleProductSubmit(event) {
     adminProducts = products;
     adminCategories = categories;
   } catch (error) {
+    productTableBody.replaceChildren();
     productsStatus.textContent = "Unable to load products. " + error.message;
+    if (ui) ui.toast("Unable to load products. " + error.message, { type: "error" });
     return;
   }
 
@@ -216,4 +284,6 @@ async function handleProductSubmit(event) {
   productFields.category.addEventListener("change", setCategoryImage);
   productSearch.addEventListener("input", renderProductTable);
   categoryFilter.addEventListener("change", renderProductTable);
+  const exportButton = document.querySelector("#products-export");
+  if (exportButton) exportButton.addEventListener("click", exportProductsCsv);
 })();
