@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>My Account | PrimeFit</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="store.css">
   <link rel="stylesheet" href="account.css">
@@ -112,6 +113,36 @@
           </form>
         </section>
       </div>
+
+      <section class="store-panel account-form-panel account-appearance-panel" aria-labelledby="account-appearance-title">
+        <h2 id="account-appearance-title">Appearance</h2>
+        <p class="store-muted account-panel-intro">Choose how PrimeFit looks on this device. Auto follows your device light or dark setting.</p>
+        <fieldset class="account-theme-options">
+          <legend>Theme</legend>
+          <label class="account-theme-option">
+            <input type="radio" name="account-theme" value="auto" checked>
+            <span>
+              <strong>Auto</strong>
+              <small>Follow your device setting</small>
+            </span>
+          </label>
+          <label class="account-theme-option">
+            <input type="radio" name="account-theme" value="light">
+            <span>
+              <strong>Light</strong>
+              <small>Always use light mode</small>
+            </span>
+          </label>
+          <label class="account-theme-option">
+            <input type="radio" name="account-theme" value="dark">
+            <span>
+              <strong>Dark</strong>
+              <small>Always use dark mode</small>
+            </span>
+          </label>
+        </fieldset>
+        <p class="store-status account-form-status" id="account-theme-status" role="status"></p>
+      </section>
     </div>
   </main>
 

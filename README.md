@@ -42,12 +42,12 @@ PrimeFit is a fitness gear store built as a web programming project. The idea is
 - REST API built with Express and Mongoose (MongoDB).
 - Guest browsing, cart, and checkout work with no account required.
 - Optional customer signup/login using an httpOnly cookie session.
-- Customer account page (`account.html`) with personal order history and tracking, eligible-order cancellation with stock restoration, editable contact information, email/password changes, and logout. Staff can also view their own account.
+- Customer account page (`account.html`) with personal order history and tracking, eligible-order cancellation with stock restoration, editable contact information, email/password changes, an Auto/Light/Dark appearance setting, and logout. Staff can also view their own account.
 - Staff roles: `customer`, `support`, `admin`, and `super_admin`, with server-side `requireRole` guards.
 - Seeded bootstrap `super_admin` account with a development default (or env overrides); super admins can add `admin` and `support` accounts in Users & Roles.
 - Admin area with a shared shell: dashboard stats, product CRUD, order management with status updates, users/roles management, and store contact settings.
 - Store settings: public `GET /api/settings`; only a `super_admin` can update contact info (`storeName`, `email`, `phone`, `address`). Admins see settings read-only; support and customers cannot open the page.
-- Light and dark themes follow the operating system setting on store pages; the admin shell also has a manual light/dark toggle.
+- Light and dark themes: store pages follow the operating system by default, and customers can choose Auto, Light, or Dark in `account.html` → Appearance (saved for that device). The admin shell keeps its own manual light/dark toggle.
 - Optional local demo data (`SEED_DEMO=true`) with demo customers, staff, historical orders, and low-stock examples, plus clean removal (`SEED_DEMO=clean`).
 
 ## Tech Stack
@@ -108,7 +108,8 @@ frontend/
   manage.html          redirects to admin-products.html (staff only)
   api.js               shared fetch wrapper
   auth.js              shared auth helpers for the store pages
-  account.js           account page orders, profile, password, and logout logic
+  account.js           account page orders, profile, password, appearance, and logout logic
+  theme.js             applies the saved Auto/Light/Dark theme before page paint
   categories.js        loads landing category cards from /api/categories
   landing-settings.js  fills landing contact text from /api/settings with fallback
   account.css          customer account layout and status styles
@@ -253,7 +254,9 @@ client never sends a user id. Responses never include `passwordHash`.
 The customer account page is `account.html`: a logged-in customer's name in the store navigation
 links to it, guests are redirected to `login.html?next=account.html`, and staff may also view
 their own account. It contains My Orders (tracking, expandable line items/address, and eligible
-cancellation), My Information, Change Password, and Logout.
+cancellation), My Information, Change Password, Appearance (Auto / Light / Dark), and Logout.
+The appearance choice is stored in the browser for that device, applies immediately to every
+store page, and Auto follows the device light/dark setting.
 
 ### Categories and Products
 

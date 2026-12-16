@@ -10,7 +10,15 @@ const accountProfileForm = document.querySelector("#account-profile-form");
 const accountPasswordForm = document.querySelector("#account-password-form");
 const accountProfileStatus = document.querySelector("#account-profile-status");
 const accountPasswordStatus = document.querySelector("#account-password-status");
+const accountThemeStatus = document.querySelector("#account-theme-status");
+const accountThemeInputs = document.querySelectorAll('input[name="account-theme"]');
 const accountLogout = document.querySelector("#account-logout");
+
+const ACCOUNT_THEME_MESSAGES = {
+  auto: "Appearance set to Auto. PrimeFit follows your device light or dark setting.",
+  light: "Appearance set to Light for this device.",
+  dark: "Appearance set to Dark for this device."
+};
 
 const ACCOUNT_STATUS_LABELS = {
   pending: "Pending",
@@ -63,6 +71,19 @@ function fillAccountProfile(user) {
 
 function updateAccountIdentity() {
   accountIdentity.textContent = currentAccountUser.name + " · " + currentAccountUser.email;
+}
+
+function syncAccountThemeChoice() {
+  const preference = window.PrimeFitTheme ? window.PrimeFitTheme.get() : "auto";
+  for (const input of accountThemeInputs) {
+    input.checked = input.value === preference;
+  }
+}
+
+function saveAccountTheme(preference) {
+  const next = window.PrimeFitTheme ? window.PrimeFitTheme.set(preference) : "auto";
+  syncAccountThemeChoice();
+  setAccountMessage(accountThemeStatus, ACCOUNT_THEME_MESSAGES[next], "success");
 }
 
 function buildAccountTrack(status) {
@@ -318,6 +339,11 @@ accountPasswordForm.addEventListener("submit", async function (event) {
 });
 
 accountOrdersRefresh.addEventListener("click", loadAccountOrders);
+for (const input of accountThemeInputs) {
+  input.addEventListener("change", function () {
+    if (input.checked) saveAccountTheme(input.value);
+  });
+}
 accountLogout.addEventListener("click", async function () {
   accountLogout.disabled = true;
   try {
@@ -329,6 +355,7 @@ accountLogout.addEventListener("click", async function () {
 });
 
 (async function initAccountPage() {
+  syncAccountThemeChoice();
   const user = await getCurrentUser();
   if (!user) {
     location.replace("login.html?next=account.html");
