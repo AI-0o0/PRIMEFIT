@@ -1,5 +1,11 @@
 # PRIMEFIT
 
+## Live Demo
+
+**https://primefit-deploy.vercel.app**
+
+Deployed on Vercel with a MongoDB Atlas database (seeded catalog, categories and demo data). Default admin login: `admin@primefit.com` / `PrimeFitAdmin!2026` (role `super_admin`).
+
 ## Quick Start (Run Locally)
 
 Requirements: **Node.js 22+** (the npm scripts use `--env-file-if-exists`) and a running **MongoDB** server. Install Node.js, install/start MongoDB locally, then follow the steps below.
